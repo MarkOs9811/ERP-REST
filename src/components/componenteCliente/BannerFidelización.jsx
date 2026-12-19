@@ -1,55 +1,68 @@
-import { ArrowRight, Sparkles, StarHalfIcon } from "lucide-react";
+import { ArrowRight, Gift, Users } from "lucide-react";
 import { Link } from "react-router-dom";
+
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../ui/card";
 import { Button } from "../ui/button";
 
 export function BannerFidelizacion({
   botonAction,
-  modalAddCampaña = false,
-  setModalAddCampaña = null,
+  setModalAddCampaña,
 }) {
+  const isCreateAction = botonAction === "crear";
+
   return (
-    <div className="relative flex h-full min-h-[260px] flex-col overflow-hidden rounded-xl border border-violet-200/70 bg-gradient-to-br from-violet-50 via-background to-fuchsia-50 p-5 text-foreground dark:border-violet-400/15 dark:from-violet-950/35 dark:via-card dark:to-fuchsia-950/25 sm:p-6">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-10 -top-14 size-44 rounded-full bg-violet-300/25 blur-3xl dark:bg-violet-500/15"
-      />
-      <div className="relative flex h-full flex-col">
-        <div className="mb-4">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-200/80 bg-white/70 px-2.5 py-1 text-xs font-medium text-violet-700 dark:border-violet-300/15 dark:bg-violet-400/10 dark:text-violet-300">
-            <Sparkles className="size-3.5" aria-hidden="true" />
+    <Card className="flex h-full min-h-[280px] justify-between gap-0 py-0">
+      <CardHeader className="gap-3 px-5 pt-5 sm:px-6 sm:pt-6">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex size-10 items-center justify-center rounded-lg border bg-muted/50 text-foreground">
+            <Gift className="size-5" aria-hidden="true" />
+          </div>
+          <span className="rounded-full border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground">
             Fidelización
           </span>
         </div>
+        <div className="space-y-1.5">
+          <CardTitle className="text-lg tracking-tight">
+            Haz que tus clientes vuelvan
+          </CardTitle>
+          <CardDescription className="max-w-md leading-relaxed">
+            Crea un programa de beneficios para reconocer a tus clientes
+            frecuentes y fortalecer su relación con tu negocio.
+          </CardDescription>
+        </div>
+      </CardHeader>
 
-        <h2 className="mb-1.5 text-lg font-semibold tracking-tight text-foreground">
-          Programa de beneficios
-        </h2>
-        <p className="mb-5 max-w-sm text-sm leading-5 text-muted-foreground">
-          Premia a tus clientes más leales con campañas exclusivas y puntos por
-          cada compra.
-        </p>
-
-        {botonAction === "crear" ? (
-          <Button
-            className="mt-auto h-9 w-fit gap-2 rounded-lg"
-            onClick={() => setModalAddCampaña?.(true)}
-          >
-            Crear campaña
-            <ArrowRight className="size-4" />
-          </Button>
-        ) : (
-          <Button
-            asChild
-            className="mt-auto h-9 w-fit gap-2 rounded-lg"
-            variant="outline"
-          >
-            <Link to="/clientes/fidelizacion">
-              Ver campañas
-              <ArrowRight className="size-4" />
-            </Link>
-          </Button>
-        )}
-      </div>
-    </div>
+      <CardContent className="flex flex-1 items-end px-5 pb-5 pt-4 sm:px-6 sm:pb-6">
+        <div className="flex w-full flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Users className="size-4 shrink-0" aria-hidden="true" />
+            <span>Gestiona tus campañas desde un solo lugar</span>
+          </div>
+          {isCreateAction ? (
+            <Button
+              type="button"
+              onClick={() => setModalAddCampaña(true)}
+              className="gap-2"
+            >
+              Crear programa
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Button>
+          ) : (
+            <Button asChild className="gap-2">
+              <Link to="/clientes/fidelizacion">
+                Ver fidelización
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </Button>
+          )}
+        </div>
+      </CardContent>
+    </Card>
   );
 }

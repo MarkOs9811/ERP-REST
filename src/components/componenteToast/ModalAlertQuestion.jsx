@@ -31,11 +31,10 @@ function ModalAlertQuestion({
 
     setIsProcessing(true);
     try {
-      await handleEliminar(idEliminar);
-      handleCloseModal();
+      const succeeded = await handleEliminar(idEliminar);
+      if (succeeded !== false) handleCloseModal();
     } catch (error) {
       console.error("Error al eliminar:", error);
-      handleCloseModal();
     } finally {
       setIsProcessing(false);
     }

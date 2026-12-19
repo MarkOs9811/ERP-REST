@@ -1,9 +1,85 @@
 import React, { useEffect } from "react";
 import * as LucideIcons from "lucide-react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 
 import { Button } from "../ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../ui/card";
+import { Checkbox } from "../ui/checkbox";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
+
+function ToggleField({ control, name, label, description }) {
+  const id = `banner-${name}`;
+
+  return (
+    <div className="flex items-center justify-between gap-4 rounded-lg border bg-card p-3.5">
+      <div className="min-w-0 space-y-1">
+        <Label htmlFor={id} className="text-sm font-medium">
+          {label}
+        </Label>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          {description}
+        </p>
+      </div>
+      <Controller
+        control={control}
+        name={name}
+        render={({ field }) => (
+          <Checkbox
+            id={id}
+            className="size-5"
+            checked={Boolean(field.value)}
+            onCheckedChange={(checked) => field.onChange(checked === true)}
+          />
+        )}
+      />
+    </div>
+  );
+}
+
+function ColorField({ control, name, label, fallback = "#ffffff" }) {
+  const id = `banner-${name}`;
+
+  return (
+      <Controller
+        control={control}
+        name={name}
+        render={({ field }) => (
+          <div className="flex items-center justify-between gap-3 rounded-lg border bg-card p-3">
+            <div className="min-w-0 space-y-1">
+              <Label htmlFor={id} className="text-sm font-medium">
+                {label}
+              </Label>
+              <span className="block font-mono text-xs uppercase text-muted-foreground">
+                {field.value || fallback}
+              </span>
+            </div>
+            <Input
+              id={id}
+              type="color"
+              className="h-10 w-10 shrink-0 cursor-pointer rounded-md p-1"
+              value={field.value || fallback}
+              onChange={(event) => field.onChange(event.target.value)}
+              aria-label={label}
+            />
+          </div>
+        )}
+      />
+  );
+}
 
 const BannerEditor = ({
   initialData,
@@ -13,20 +89,18 @@ const BannerEditor = ({
   onLiveChange,
 }) => {
   const {
-    register,
+    control,
     handleSubmit,
+    register,
     watch,
     setValue,
-    reset,
     formState: { errors },
   } = useForm({
     defaultValues: initialData,
   });
 
-  // Observamos TODOS los campos para la previsualización
   const formData = watch();
 
-  // EFECTO CRÍTICO: Envía los cambios al padre conforme el usuario escribe
   useEffect(() => {
     const subscription = watch((value) => {
       onLiveChange(value);
@@ -46,7 +120,7 @@ const BannerEditor = ({
         aura_color: "#F87171",
         text_color: "#ffffff",
       },
-      color: "#9F1239",
+      colorClass: "bg-rose-900",
     },
     {
       name: "Cyber Night",
@@ -59,7 +133,7 @@ const BannerEditor = ({
         aura_color: "#3b82f6",
         text_color: "#ffffff",
       },
-      color: "#09090b",
+      colorClass: "bg-zinc-950",
     },
     {
       name: "Sunset Glass",
@@ -72,7 +146,7 @@ const BannerEditor = ({
         aura_color: "#ffffff",
         text_color: "#ffffff",
       },
-      color: "#f97316",
+      colorClass: "bg-orange-500",
     },
     {
       name: "Green oferta",
@@ -85,11 +159,10 @@ const BannerEditor = ({
         aura_color: "#ffffff",
         text_color: "#ffffff",
       },
-      color: "#12d171",
+      colorClass: "bg-emerald-500",
     },
   ];
 
-  // Reemplaza tu función applyPreset con esta:
   const applyPreset = (presetConfig) => {
     Object.entries(presetConfig).forEach(([key, value]) => {
       setValue(key, value, {
@@ -100,241 +173,282 @@ const BannerEditor = ({
     });
   };
 
-  const onSubmit = (data) => {
-    onSave(data);
-  };
-
   return (
-    <Card asChild>
-      <form className="p-3" onSubmit={handleSubmit(onSubmit)}>
-        <CardHeader className="editor-header">
-          <h3 className="editor-title">
-            {isEditing ? "Editando Banner" : "Editor de Diseño"}
-          </h3>
-          <div className="flex gap-2">
-            {presets.map((p) => (
-              <div
-                key={p.name}
-                className="preset-dot"
-                style={{
-                  backgroundColor: p.color,
-                  cursor: "pointer",
-                  border: "2px solid white",
-                  boxShadow: "0 0 5px rgba(0,0,0,0.2)",
-                }}
-                onClick={() => applyPreset(p.config)}
-                title={p.name}
-              />
-            ))}
+    <Card asChild className="gap-0 overflow-hidden p-0 py-0 shadow-sm">
+      <form className="gap-0" onSubmit={handleSubmit(onSave)}>
+        <CardHeader className="flex flex-col gap-4 border-b bg-muted/20 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <CardTitle className="text-base">
+              {isEditing ? "Editar banner" : "Editor de diseño"}
+            </CardTitle>
+            <CardDescription>
+              Define el contenido y personaliza su apariencia.
+            </CardDescription>
+          </div>
+          <div className="space-y-2 sm:text-right">
+            <p className="text-xs font-medium text-muted-foreground">
+              Temas rápidos
+            </p>
+            <div className="flex items-center gap-2 sm:justify-end">
+              {presets.map((preset) => (
+                <Button
+                  key={preset.name}
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  className="size-8 rounded-full border-2 border-background p-0 shadow-sm ring-1 ring-border transition-transform hover:scale-110"
+                  onClick={() => applyPreset(preset.config)}
+                  title={preset.name}
+                  aria-label={`Aplicar tema ${preset.name}`}
+                >
+                  <span
+                    className={`size-full rounded-full ${preset.colorClass}`}
+                    aria-hidden="true"
+                  />
+                </Button>
+              ))}
+            </div>
           </div>
         </CardHeader>
 
-        <CardContent className="grid grid-cols-12 gap-3">
-          {/* Información de Contenido */}
-          <div className="col-span-full md:col-span-6">
-            <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-              Etiqueta (Tag)
-            </label>
-            <input
-              type="text"
-              className="h-9 w-full rounded-md border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-              {...register("tag")}
-            />
-          </div>
+        <CardContent className="space-y-7 p-5">
+          <section className="space-y-4">
+            <div className="space-y-1">
+              <h3 className="text-sm font-semibold">Contenido</h3>
+              <p className="text-xs text-muted-foreground">
+                El mensaje que verán tus clientes.
+              </p>
+            </div>
 
-          <div className="col-span-full md:col-span-6">
-            <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-              Título <span className="text-destructive">*</span>
-            </label>
-            <input
-              type="text"
-              className={`h-9 w-full rounded-md border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${errors.title ? "border-destructive focus-visible:ring-destructive" : ""}`}
-              {...register("title", { required: "El título es obligatorio" })}
-            />
-          </div>
-
-          <div className="col-span-full md:col-span-6">
-            <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-              Subtítulo
-            </label>
-            <input
-              type="text"
-              className="h-9 w-full rounded-md border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-              {...register("subtitle")}
-            />
-          </div>
-
-          <div className="col-span-full md:col-span-6">
-            <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-              Oferta (Ej: 50% OFF)
-            </label>
-            <input
-              type="text"
-              className="h-9 w-full rounded-md border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 font-bold"
-              {...register("offer")}
-            />
-          </div>
-
-          {/* Estilización */}
-          <div className="col-span-full md:col-span-6">
-            <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-              Tema Base
-            </label>
-            <select
-              className="h-9 w-full appearance-auto rounded-md border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-              {...register("theme")}
-            >
-              <option value="red">Fire Red</option>
-              <option value="black">Night Black</option>
-              <option value="glass">Glass Morphism</option>
-              <option value="custom">Personalizado</option>
-            </select>
-          </div>
-
-          <div className="col-span-full md:col-span-6">
-            <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-              Redondez ({formData.border_radius}rem)
-            </label>
-            <input
-              type="range"
-              className="w-full accent-primary"
-              min="0"
-              max="3"
-              step="0.25"
-              {...register("border_radius")}
-            />
-          </div>
-
-          <div className="col-span-full md:col-span-6">
-            <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-              Icono
-            </label>
-            <div className="flex gap-2">
-              <div className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  className="size-4 shrink-0 rounded border-input accent-primary"
-                  {...register("has_icon")}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="banner-tag">Etiqueta</Label>
+                <Input
+                  id="banner-tag"
+                  className="h-9"
+                  placeholder="Ej. EXCLUSIVO"
+                  {...register("tag")}
                 />
               </div>
-              {formData.has_icon && (
-                <select
-                  className="w-full appearance-auto rounded-md border-input bg-background py-1 shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 h-8 px-2.5 text-xs"
-                  {...register("icon_name")}
-                >
-                  <option value="Flame">Fuego</option>
-                  <option value="Sparkles">Destellos</option>
-                  <option value="Gift">Regalo</option>
-                  <option value="Zap">Rayo</option>
-                </select>
+
+              <div className="space-y-2">
+                <Label htmlFor="banner-title">
+                  Título <span className="text-destructive">*</span>
+                </Label>
+                <Input
+                  id="banner-title"
+                  className="h-9"
+                  aria-invalid={Boolean(errors.title)}
+                  placeholder="Escribe el título del banner"
+                  {...register("title", {
+                    required: "El título es obligatorio",
+                  })}
+                />
+                {errors.title && (
+                  <p className="text-xs text-destructive">
+                    {errors.title.message}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="banner-subtitle">Subtítulo</Label>
+                <Input
+                  id="banner-subtitle"
+                  className="h-9"
+                  placeholder="Añade un detalle opcional"
+                  {...register("subtitle")}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="banner-offer">Oferta</Label>
+                <Input
+                  id="banner-offer"
+                  className="h-9 font-semibold"
+                  placeholder="Ej. 40% OFF"
+                  {...register("offer")}
+                />
+              </div>
+            </div>
+          </section>
+
+          <section className="space-y-4 border-t pt-6">
+            <div className="space-y-1">
+              <h3 className="text-sm font-semibold">Apariencia</h3>
+              <p className="text-xs text-muted-foreground">
+                Ajusta el tema, la forma y los detalles visuales.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="banner-theme">Tema base</Label>
+                <Controller
+                  control={control}
+                  name="theme"
+                  render={({ field }) => (
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger
+                        id="banner-theme"
+                        className="h-9 w-full"
+                      >
+                        <SelectValue placeholder="Selecciona un tema" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="red">Fire Red</SelectItem>
+                        <SelectItem value="black">Night Black</SelectItem>
+                        <SelectItem value="glass">Glass Morphism</SelectItem>
+                        <SelectItem value="custom">Personalizado</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="banner-radius">Redondez</Label>
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {formData.border_radius} rem
+                  </span>
+                </div>
+                <Input
+                  id="banner-radius"
+                  type="range"
+                  className="h-9 cursor-pointer border-0 bg-transparent px-0 shadow-none accent-primary focus-visible:ring-0"
+                  min="0"
+                  max="3"
+                  step="0.25"
+                  {...register("border_radius")}
+                />
+              </div>
+            </div>
+          </section>
+
+          <section className="space-y-4 border-t pt-6">
+            <div className="space-y-1">
+              <h3 className="text-sm font-semibold">Elementos</h3>
+              <p className="text-xs text-muted-foreground">
+                Activa o desactiva los elementos del banner.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <ToggleField
+                control={control}
+                name="has_icon"
+                label="Icono"
+                description="Mostrar un icono junto a la etiqueta."
+              />
+              <ToggleField
+                control={control}
+                name="is_active"
+                label="Publicado"
+                description="El banner estará visible para clientes."
+              />
+              <ToggleField
+                control={control}
+                name="gradient"
+                label="Gradiente"
+                description="Mezclar el color de fondo con otro tono."
+              />
+              <ToggleField
+                control={control}
+                name="has_aura"
+                label="Aura"
+                description="Añadir un brillo suave al fondo."
+              />
+            </div>
+
+            {formData.has_icon && (
+              <div className="max-w-sm space-y-2">
+                <Label htmlFor="banner-icon-name">Icono del banner</Label>
+                <Controller
+                  control={control}
+                  name="icon_name"
+                  render={({ field }) => (
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger
+                        id="banner-icon-name"
+                        className="h-9 w-full"
+                      >
+                        <SelectValue placeholder="Selecciona un icono" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Flame">Fuego</SelectItem>
+                        <SelectItem value="Sparkles">Destellos</SelectItem>
+                        <SelectItem value="Gift">Regalo</SelectItem>
+                        <SelectItem value="Zap">Rayo</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </div>
+            )}
+          </section>
+
+          <section className="space-y-4 border-t pt-6">
+            <div className="space-y-1">
+              <h3 className="text-sm font-semibold">Paleta de colores</h3>
+              <p className="text-xs text-muted-foreground">
+                Selecciona colores para cada parte del banner.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <ColorField
+                control={control}
+                name="bg_color"
+                label="Fondo"
+                fallback="#E11D48"
+              />
+              <ColorField
+                control={control}
+                name="text_color"
+                label="Texto"
+                fallback="#FFFFFF"
+              />
+              {formData.gradient && (
+                <ColorField
+                  control={control}
+                  name="gradient_color"
+                  label="Color del gradiente"
+                  fallback="#9F1239"
+                />
+              )}
+              {formData.has_aura && (
+                <ColorField
+                  control={control}
+                  name="aura_color"
+                  label="Color del aura"
+                  fallback="#F87171"
+                />
               )}
             </div>
-          </div>
+          </section>
 
-          <div className="col-span-full md:col-span-6">
-            <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-              Estado
-            </label>
-            <div className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                className="size-4 shrink-0 rounded border-input accent-primary"
-                {...register("is_active")}
-              />
-              <span className="text-sm text-muted-foreground">
-                {formData.is_active ? "Activo" : "Inactivo"}
-              </span>
-            </div>
-          </div>
-
-          {/* Colores */}
-          <div className="col-span-full pt-3 border-t">
-            <div className="grid grid-cols-12 gap-3">
-              <div className="col-span-full md:col-span-3">
-                <label className="font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm">
-                  Fondo
-                </label>
-                <input
-                  type="color"
-                  className="h-9 rounded-md border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 form-control-color w-full"
-                  {...register("bg_color")}
-                />
-              </div>
-              <div className="col-span-full md:col-span-3">
-                <label className="font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm">
-                  Texto
-                </label>
-                <input
-                  type="color"
-                  className="h-9 rounded-md border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 form-control-color w-full"
-                  {...register("text_color")}
-                />
-              </div>
-              <div className="col-span-full md:col-span-3">
-                <label className="font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm">
-                  Gradiente
-                </label>
-                <div className="flex items-center gap-2 mb-1">
-                  <input
-                    type="checkbox"
-                    className="size-4 shrink-0 rounded border-input accent-primary"
-                    {...register("gradient")}
-                  />
-                </div>
-                {formData.gradient && (
-                  <input
-                    type="color"
-                    className="h-9 rounded-md border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 form-control-color w-full"
-                    {...register("gradient_color")}
-                  />
-                )}
-              </div>
-              <div className="col-span-full md:col-span-3">
-                <label className="font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-sm">
-                  Aura
-                </label>
-                <div className="flex items-center gap-2 mb-1">
-                  <input
-                    type="checkbox"
-                    className="size-4 shrink-0 rounded border-input accent-primary"
-                    {...register("has_aura")}
-                  />
-                </div>
-                {formData.has_aura && (
-                  <input
-                    type="color"
-                    className="h-9 rounded-md border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 form-control-color w-full"
-                    {...register("aura_color")}
-                  />
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Acciones */}
-          <div className="col-span-full pt-4 flex gap-2">
+          <div className="flex flex-col-reverse gap-2 border-t pt-5 sm:flex-row sm:justify-end">
             {isEditing && (
               <Button
                 type="button"
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-muted text-foreground shadow-sm hover:bg-muted/80 w-1/2 py-3 rounded-lg"
+                variant="outline"
+                className="sm:min-w-28"
                 onClick={onCancel}
-                variant="default"
               >
                 Cancelar
               </Button>
             )}
-            <Button
-              type="submit"
-              className={`${isEditing ? "btn-activar " : "btn-guardar "} font-bold`}
-              variant="default"
-            >
+            <Button type="submit" className="gap-2 sm:min-w-40">
               {isEditing ? (
                 <>
-                  <LucideIcons.Save size={18} className="me-2" /> Actualizar
+                  <LucideIcons.Save aria-hidden="true" />
+                  Actualizar banner
                 </>
               ) : (
                 <>
-                  <LucideIcons.Plus size={18} className="me-2" /> Guardar Banner
+                  <LucideIcons.Plus aria-hidden="true" />
+                  Guardar banner
                 </>
               )}
             </Button>

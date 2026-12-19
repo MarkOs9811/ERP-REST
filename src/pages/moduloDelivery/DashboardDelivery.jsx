@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Globe, Store } from "lucide-react";
 import { getVentas } from "../../service/ObtenerVentasDetalle";
 import { GraficoVentasDelivery } from "../../components/componenteDelivery/GraficoVentaDelivery";
+import { Card, CardContent } from "../../components/ui/card";
 
 export function DashboardDelivery() {
   const {
@@ -36,41 +37,37 @@ export function DashboardDelivery() {
   }, [ventasList]);
 
   return (
-    <div className="flex flex-col gap-4 w-full">
-      {/* =========================================
-          SECCIÓN DE KPIs (TARJETAS AURA)
-          ========================================= */}
-      <div className="grid grid-cols-12 gap-4">
-        {/* KPI Delivery (Web) */}
-        <div className="col-span-full md:col-span-6">
-          <div className="fw-kpi-card kpi-web-aura border">
-            <div className="kpi-icon-wrapper bg-saffron-soft">
-              <Globe size={28} className="text-saffron" />
-            </div>
-            <div className="kpi-info">
-              <span className="kpi-label">Ventas Delivery (Web)</span>
-              <h3 className="kpi-value">{loadingVentas ? "-" : totalWeb}</h3>
-            </div>
+    <div className="flex w-full flex-col gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <Card className="flex-row items-center gap-4 border-border/70 p-5 shadow-sm">
+          <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+            <Globe size={28} aria-hidden="true" />
           </div>
-        </div>
+          <CardContent className="flex min-w-0 flex-col gap-1 p-0">
+            <span className="text-sm font-medium text-muted-foreground">
+              Ventas Delivery (Web)
+            </span>
+            <h3 className="text-2xl font-semibold tracking-tight">
+              {loadingVentas ? "-" : totalWeb}
+            </h3>
+          </CardContent>
+        </Card>
 
-        {/* KPI Local (Mesa/Llevar) */}
-        <div className="col-span-full md:col-span-6">
-          <div className="fw-kpi-card kpi-local-aura border">
-            <div className="kpi-icon-wrapper bg-emerald-soft">
-              <Store size={28} className="text-emerald" />
-            </div>
-            <div className="kpi-info">
-              <span className="kpi-label">Ventas Local (Mesa/Llevar)</span>
-              <h3 className="kpi-value">{loadingVentas ? "-" : totalLocal}</h3>
-            </div>
+        <Card className="flex-row items-center gap-4 border-border/70 p-5 shadow-sm">
+          <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+            <Store size={28} aria-hidden="true" />
           </div>
-        </div>
+          <CardContent className="flex min-w-0 flex-col gap-1 p-0">
+            <span className="text-sm font-medium text-muted-foreground">
+              Ventas Local (Mesa/Llevar)
+            </span>
+            <h3 className="text-2xl font-semibold tracking-tight">
+              {loadingVentas ? "-" : totalLocal}
+            </h3>
+          </CardContent>
+        </Card>
       </div>
 
-      {/* =========================================
-          SECCIÓN DEL GRÁFICO
-          ========================================= */}
       <div className="w-full">
         <GraficoVentasDelivery
           ventasList={ventasList}

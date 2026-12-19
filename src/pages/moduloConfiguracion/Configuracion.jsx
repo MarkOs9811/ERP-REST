@@ -8,9 +8,8 @@ import {
   Users,
 } from "lucide-react";
 
-import { Outlet, Link, useLocation } from "react-router-dom";
+import { Outlet, Link, useLocation, NavLink } from "react-router-dom";
 import { Card } from "@/components/ui/card";
-
 
 export function Configuracion() {
   const location = useLocation();
@@ -130,19 +129,21 @@ export function Configuracion() {
         <div className="col-span-full md:col-span-12">
           <div className="grid grid-cols-12 gap-2">
             <div className="col-span-full md:col-span-12">
-              <Card className="border-0 h-full">
-                <ul className="divide-y bg-muted flex flex-row text-center border-0 w-full overflow-auto">
+              <Card className="border-0 h-full p-0">
+                <ul className="divide-y  flex flex-row text-center border-0 w-full overflow-auto">
                   {opciones.map((op) => (
-                    <Link
+                    <NavLink
                       key={op.to}
                       to={op.to}
-                      className={`w-auto relative bg-background text-foreground transition-colors hover:bg-accent hover:text-accent-foreground flex flex-col sm:flex-row items-center justify-center p-2 border-0 flex-1 ${
-                        isActive(op.path) ? "btn-principal" : ""
-                      }`}
+                      className={({ isActive }) =>
+                        `w-auto relative  text-foreground transition-colors hover:bg-accent hover:text-accent-foreground flex flex-col sm:flex-row items-center justify-center p-2 flex-1 ${
+                          isActive ? "border-b-4 border-normal-500" : ""
+                        }`
+                      }
                     >
                       {op.icon}
                       <p className="text-sm m-0">{op.label}</p>
-                    </Link>
+                    </NavLink>
                   ))}
                 </ul>
               </Card>

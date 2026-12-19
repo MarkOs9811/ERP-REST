@@ -1,9 +1,8 @@
 import React from "react";
 import * as LucideIcons from "lucide-react";
-
+import { Card } from "../ui/card";
 
 const BannerPreview = ({ config = {} }) => {
-  // 1. EXTRACCIÓN SEGURA
   const theme = config.theme || "red";
   const bgColor = config.bg_color || "#E11D48";
   const textColor = config.text_color || "#FFFFFF";
@@ -20,20 +19,15 @@ const BannerPreview = ({ config = {} }) => {
       ? LucideIcons[config.icon_name]
       : null;
 
-  const getThemeClass = (currentTheme) => {
-    switch (currentTheme) {
-      case "red":
-        return "bg-danger text-white";
-      case "black":
-        return "bg-dark text-white";
-      case "white":
-        return "bg-white text-dark border";
-      default:
-        return "";
-    }
-  };
+  const themeClass =
+    theme === "red"
+      ? "bg-rose-600 text-white"
+      : theme === "black"
+        ? "bg-zinc-950 text-white"
+        : theme === "white"
+          ? "border border-border bg-white text-zinc-950"
+          : "";
 
-  // 2. CONSTRUCCIÓN DE ESTILOS SEGUROS
   const bannerStyle = {
     backgroundColor: bgColor,
     color: textColor,
@@ -41,135 +35,102 @@ const BannerPreview = ({ config = {} }) => {
       ? `linear-gradient(135deg, ${bgColor}, ${gradientColor})`
       : "none",
     borderRadius: `${borderRadius}rem`,
+    ...(theme === "glass" && bgColor.startsWith("#")
+      ? { backgroundColor: `${bgColor}4D` }
+      : {}),
   };
 
-  if (theme === "glass") {
-    bannerStyle.backdropFilter = "blur(12px)";
-    bannerStyle.backgroundColor = bgColor?.startsWith?.("#")
-      ? `${bgColor}4D`
-      : bgColor;
-    bannerStyle.border = "1px solid rgba(255,255,255,0.2)";
-  }
-
   return (
-    <div className="banner-preview-phone shadow-lg">
-      {/* Notch (Isla del teléfono) */}
-      <div className="phone-notch"></div>
-
-      <div className="phone-screen">
-        {/* Barra de estado */}
+    <Card className="mx-auto h-[680px] w-full max-w-[340px] gap-0 overflow-hidden rounded-[2.5rem] border-8 border-foreground bg-background p-0 py-0 shadow-xl">
+      <div className="relative h-full overflow-hidden rounded-[1.9rem] bg-background text-foreground">
         <div
-          className="flex justify-between px-4 pt-3 pb-2"
-          style={{ fontSize: "11px", fontWeight: "600" }}
-        >
+          className="absolute left-1/2 top-0 z-20 h-5 w-28 -translate-x-1/2 rounded-b-2xl bg-foreground"
+          aria-hidden="true"
+        />
+
+        <div className="flex items-center justify-between px-4 pb-2 pt-3 text-[11px] font-semibold">
           <span>9:41</span>
-          <div className="flex gap-2 items-center">
-            <LucideIcons.Wifi size={12} />
-            <LucideIcons.Battery size={12} />
+          <div className="flex items-center gap-2">
+            <LucideIcons.Wifi size={12} aria-hidden="true" />
+            <LucideIcons.Battery size={12} aria-hidden="true" />
           </div>
         </div>
 
-        {/* Header de App (Corregido) */}
-        <div className="flex justify-between items-center px-3 py-2">
+        <div className="flex items-center justify-between px-3 py-2">
           <div className="flex items-center gap-2">
-            {/* Contenedor cuadrado perfecto para la campana */}
-            <div
-              className="bg-foreground rounded-md flex items-center justify-center"
-              style={{ width: "32px", height: "32px" }}
-            >
-              <LucideIcons.Bell size={14} className="text-white" />
+            <div className="flex size-8 items-center justify-center rounded-md bg-foreground text-background">
+              <LucideIcons.Bell size={14} aria-hidden="true" />
             </div>
-            <span
-              className="fw-900 italic mb-0"
-              style={{ fontSize: "16px", lineHeight: "1" }}
-            >
+            <span className="text-base font-black italic leading-none">
               FIRE WOK
             </span>
           </div>
-          {/* Contenedor circular perfecto para el avatar */}
-          <div
-            className="bg-muted rounded-full flex items-center justify-center border"
-            style={{ width: "32px", height: "32px" }}
-          >
-            <LucideIcons.Users size={14} className="text-muted-foreground" />
+          <div className="flex size-8 items-center justify-center rounded-full border bg-muted">
+            <LucideIcons.Users
+              size={14}
+              className="text-muted-foreground"
+              aria-hidden="true"
+            />
           </div>
         </div>
 
-        {/* Buscador */}
-        <div className="px-3 mb-4 mt-2">
-          <div
-            className="bg-muted rounded-full p-2 px-3 flex items-center gap-2 text-muted-foreground border-0 shadow-sm"
-            style={{ fontSize: "12px" }}
-          >
-            <LucideIcons.Search size={14} />
+        <div className="mb-4 mt-2 px-3">
+          <div className="flex items-center gap-2 rounded-full border-0 bg-muted px-3 py-2 text-xs text-muted-foreground shadow-sm">
+            <LucideIcons.Search size={14} aria-hidden="true" />
             <span>¿Qué comerás hoy?</span>
           </div>
         </div>
 
-        {/* El Banner real */}
-        <div className="px-3 mb-4">
+        <div className="mb-4 px-3">
           <div
-            className={`banner-content-box shadow-sm ${getThemeClass(theme)}`}
+            className={`relative overflow-hidden px-4 py-4 shadow-sm ${themeClass} ${
+              theme === "glass" ? "border border-white/20 backdrop-blur-md" : ""
+            }`}
             style={bannerStyle}
           >
             {config.has_aura && (
               <div
-                className="aura-effect"
+                className="pointer-events-none absolute inset-0"
                 style={{
                   background: `radial-gradient(circle at center, ${auraColor} 0%, transparent 70%)`,
                 }}
+                aria-hidden="true"
               />
             )}
 
-            <div className="relative" style={{ zIndex: 10 }}>
-              <div className="flex items-center gap-1 banner-tag mb-1">
-                {config.has_icon && Icon && <Icon size={12} strokeWidth={3} />}
+            <div className="relative z-10">
+              <div className="mb-1 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider">
+                {config.has_icon && Icon && (
+                  <Icon size={12} strokeWidth={3} aria-hidden="true" />
+                )}
                 <span>{tag}</span>
               </div>
-              <p className="banner-title truncate">{title}</p>
-              <p className="banner-subtitle mb-0 truncate">{subtitle}</p>
-            </div>
-
-            <div
-              className="flex items-end justify-between relative mt-3"
-              style={{ zIndex: 10 }}
-            >
-              <div className="banner-offer">{offer}</div>
+              <p className="truncate text-lg font-extrabold leading-tight">
+                {title}
+              </p>
+              <p className="mt-1 truncate text-xs opacity-90">{subtitle}</p>
+              <div className="mt-3 inline-flex rounded-full bg-black/20 px-3 py-1 text-xs font-extrabold">
+                {offer}
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Categorías */}
         <div className="px-3">
-          <div className="flex justify-between items-center mb-3">
-            <span
-              className="font-bold text-foreground"
-              style={{ fontSize: "14px" }}
-            >
-              Categorías
-            </span>
-            <span
-              className="text-destructive font-bold"
-              style={{ fontSize: "12px", cursor: "pointer" }}
-            >
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-sm font-bold text-foreground">Categorías</span>
+            <span className="cursor-pointer text-xs font-bold text-destructive">
               Ver todo
             </span>
           </div>
           <div className="flex justify-between gap-2 overflow-hidden px-1">
-            {[1, 2, 3, 4].map((i) => (
+            {[1, 2, 3, 4].map((item) => (
               <div
-                key={i}
-                className="text-center flex flex-col items-center w-1/4"
+                key={item}
+                className="flex w-1/4 flex-col items-center text-center"
               >
-                {/* Cuadrado perfecto usando aspect-ratio */}
-                <div
-                  className="bg-muted rounded-lg mb-2 w-full shadow-sm border-light"
-                  style={{ aspectRatio: "1/1" }}
-                ></div>
-                <span
-                  className="text-muted-foreground font-medium"
-                  style={{ fontSize: "9px" }}
-                >
+                <div className="mb-2 aspect-square w-full rounded-lg border bg-muted shadow-sm" />
+                <span className="text-[9px] font-medium text-muted-foreground">
                   Categoría
                 </span>
               </div>
@@ -177,26 +138,15 @@ const BannerPreview = ({ config = {} }) => {
           </div>
         </div>
 
-        {/* Nav inferior silueteada (Corregida para ser un círculo perfecto) */}
-        <div className="absolute bottom-0 w-full bg-background border-t flex justify-around items-center py-3 shadow-lg">
-          {/* CÍRCULO PERFECTO: width y height fijos + flexbox */}
-          <div
-            className="bg-destructive/10 rounded-full text-destructive flex items-center justify-center"
-            style={{ width: "45px", height: "45px" }}
-          >
-            <LucideIcons.LayoutGrid size={20} />
+        <div className="absolute inset-x-0 bottom-0 flex items-center justify-around border-t bg-background py-3 shadow-lg">
+          <div className="flex size-11 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+            <LucideIcons.LayoutGrid size={20} aria-hidden="true" />
           </div>
-          <div
-            className="bg-muted rounded-full"
-            style={{ width: "40px", height: "6px" }}
-          ></div>
-          <div
-            className="bg-muted rounded-full"
-            style={{ width: "40px", height: "6px" }}
-          ></div>
+          <div className="h-1.5 w-10 rounded-full bg-muted" />
+          <div className="h-1.5 w-10 rounded-full bg-muted" />
         </div>
       </div>
-    </div>
+    </Card>
   );
 };
 

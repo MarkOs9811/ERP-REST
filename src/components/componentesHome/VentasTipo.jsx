@@ -1,6 +1,22 @@
 import { Globe, ShoppingBag, Utensils } from "lucide-react";
-import { CondicionCarga } from "../componentesReutilizables/CondicionCarga";
-import { Card } from "@/components/ui/card";
+
+import { formatMoneda } from "../../utils/currency";
+import { Badge } from "../ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../ui/card";
+
+const getDateKey = (value) => {
+  if (!value) return null;
+  const dateValue = String(value);
+  return /^\d{4}-\d{2}-\d{2}/.test(dateValue)
+    ? dateValue.slice(0, 10)
+    : null;
+};
 
 export function VentasTipo({
   load,
@@ -10,118 +26,149 @@ export function VentasTipo({
   esRestaurante = false,
 }) {
   const isError = error ?? errorLoad;
-  // Lógica optimizada: Procesamos todo en una sola iteración (O(N)) usando reduce.
-  const currentMonth = new Date().getMonth() + 1;
-  const currentYear = new Date().getFullYear();
+  const now = new Date();
+  const monthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const totals = (Array.isArray(ventasList) ? ventasList : []).reduce(
+    (result, sale) => {
+      const dateKey = getDateKey(
+        sale.fechaVenta || sale.pedido?.fechaPedido || sale.created_at,
+      );
+      if (!dateKey || !dateKey.startsWith(monthPrefix)) return result;
 
-  const totales = (ventasList || []).reduce(
-    (acc, venta) => {
-      // 1. Cálculos de Pedidos (Llevar / Mesa)
-      if (venta.pedido) {
-        const { tipoVenta, detalle_pedidos, fechaPedido } = venta.pedido;
-        const fechaPedidoDate = new Date(fechaPedido);
+      const channel =
+        sale.idPedidoWeb !== null && sale.idPedidoWeb !== undefined
+          ? "web"
+          : sale.pedido?.tipoVenta === "mesa"
+            ? "mesa"
+            : sale.pedido?.tipoVenta === "llevar"
+              ? "takeaway"
+              : null;
 
-        if (
-          fechaPedidoDate.getMonth() + 1 === currentMonth &&
-          fechaPedidoDate.getFullYear() === currentYear
-        ) {
-          const cantidadPlatos = Array.isArray(detalle_pedidos)
-            ? detalle_pedidos.length
-            : 0;
-
-          if (tipoVenta === "llevar") acc.llevar += cantidadPlatos;
-          if (tipoVenta === "mesa") acc.mesa += cantidadPlatos;
-        }
-      }
-
-      // 2. Cálculos de Ventas Web
-      if (venta.idPedidoWeb !== null && venta.fechaVenta) {
-        const fechaVentaDate = new Date(venta.fechaVenta);
-        if (
-          fechaVentaDate.getMonth() + 1 === currentMonth &&
-          fechaVentaDate.getFullYear() === currentYear
-        ) {
-          acc.web += 1;
-        }
-      }
-
-      return acc;
+      if (!channel || !result[channel]) return result;
+      result[channel].orders += 1;
+      result[channel].revenue += Number(sale.total) || 0;
+      return result;
     },
-    { web: 0, llevar: 0, mesa: 0 }, // Valores iniciales
+    {
+      web: { orders: 0, revenue: 0 },
+      takeaway: { orders: 0, revenue: 0 },
+      mesa: { orders: 0, revenue: 0 },
+    },
   );
 
-  // Estructura de datos para no repetir código HTML (DRY)
-  const tarjetasStats = [
+  const channels = [
     {
       id: "web",
-      titulo: "Pedidos Web",
-      subtitulo: "Este mes",
-      valor: totales.web,
-      icono: <Globe size={24} color="var(--fw-emerald)" />,
-      bgIcono: "var(--bg-emerald-soft)",
+      title: "Pedidos web",
+      description: "Delivery",
+      icon: Globe,
     },
     {
-      id: "llevar",
-      titulo: "Llevar",
-      subtitulo: "Este mes",
-      valor: totales.llevar,
-      icono: <ShoppingBag size={24} color="var(--fw-saffron)" />,
-      bgIcono: "var(--bg-saffron-soft)",
+      id: "takeaway",
+      title: "Para llevar",
+      description: "Mostrador",
+      icon: ShoppingBag,
     },
     ...(esRestaurante
       ? [
           {
             id: "mesa",
-            titulo: "En Mesa",
-            subtitulo: "Este mes",
-            valor: totales.mesa,
-            icono: <Utensils size={24} color="var(--fw-strawberry)" />,
-            bgIcono: "var(--bg-strawberry-soft)",
+            title: "En mesa",
+            description: "Salón",
+            icon: Utensils,
           },
         ]
       : []),
   ];
+  const totalOrders = channels.reduce(
+    (sum, channel) => sum + totals[channel.id].orders,
+    0,
+  );
 
   return (
-    <CondicionCarga isLoading={load} isError={isError}>
-      <Card className="h-full rounded-2xl border-border/70 bg-card p-4 text-card-foreground shadow-none">
-        <h2 className="mb-4 text-base font-semibold">Canales de venta</h2>
-        <div className="flex flex-col gap-3">
-          {tarjetasStats.map((stat) => (
-            <div
-              key={stat.id}
-              className="flex items-center gap-3 rounded-xl border border-border/60 bg-muted/40 p-3"
-            >
-              {/* Ícono */}
+    <Card className="h-full border-border/70 bg-card shadow-sm">
+      <CardHeader className="border-b p-5">
+        <CardTitle className="text-base">Canales de venta</CardTitle>
+        <CardDescription>
+          Pedidos e ingresos registrados este mes.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4 p-5">
+        {load ? (
+          <div className="space-y-3" role="status" aria-label="Cargando canales">
+            {channels.map((channel) => (
               <div
-                className="flex size-12 shrink-0 items-center justify-center rounded-full"
-                style={{
-                  width: "48px",
-                  height: "48px",
-                  backgroundColor: stat.bgIcono,
-                }}
-              >
-                {stat.icono}
-              </div>
-
-              {/* Textos (flex-grow-1 empuja el número hacia la derecha automáticamente) */}
-              <div className="flex min-w-0 flex-1 flex-col">
-                <span className="font-semibold text-foreground">
-                  {stat.titulo}
-                </span>
-                <small className="text-sm text-muted-foreground">
-                  {stat.subtitulo}
-                </small>
-              </div>
-
-              {/* Valor (Número final) */}
-              <div className="text-2xl font-bold text-foreground">
-                {stat.valor}
-              </div>
+                key={channel.id}
+                className="h-16 animate-pulse rounded-lg border bg-muted/50"
+              />
+            ))}
+          </div>
+        ) : isError ? (
+          <p className="text-sm text-destructive" role="alert">
+            No se pudieron cargar las ventas por canal.
+          </p>
+        ) : (
+          <>
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm text-muted-foreground">
+                Total de pedidos
+              </p>
+              <Badge variant="secondary" className="tabular-nums">
+                {totalOrders}
+              </Badge>
             </div>
-          ))}
-        </div>
-      </Card>
-    </CondicionCarga>
+            <div className="space-y-3">
+              {channels.map((channel) => {
+                const Icon = channel.icon;
+                const channelData = totals[channel.id];
+                const share = totalOrders
+                  ? (channelData.orders / totalOrders) * 100
+                  : 0;
+
+                return (
+                  <div
+                    key={channel.id}
+                    className="rounded-lg border bg-background p-3.5"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                        <Icon className="size-4" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium">{channel.title}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {channel.description}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-sm font-semibold tabular-nums">
+                          {channelData.orders}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {formatMoneda(channelData.revenue)}
+                        </p>
+                      </div>
+                    </div>
+                    <div
+                      className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted"
+                      role="progressbar"
+                      aria-label={`Participación de ${channel.title}`}
+                      aria-valuenow={Math.round(share)}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                    >
+                      <div
+                        className="h-full rounded-full bg-primary/70 transition-[width] duration-500"
+                        style={{ width: `${share}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </CardContent>
+    </Card>
   );
 }

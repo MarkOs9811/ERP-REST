@@ -1,8 +1,9 @@
-import { Activity } from "lucide-react";
+import { Activity, ArrowRight, CalendarDays, Store } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../AuthContext";
+import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
-import { Card } from "@/components/ui/card";
+import { Card } from "../ui/card";
 
 export function CabeceraHome({ cajaAbierta = false, esRestaurante = false }) {
   const { user } = useAuth();
@@ -12,58 +13,48 @@ export function CabeceraHome({ cajaAbierta = false, esRestaurante = false }) {
     day: "numeric",
     month: "long",
   });
+  const rutaVenta = cajaAbierta
+    ? esRestaurante
+      ? "/vender/mesas"
+      : "/vender/ventasLlevar"
+    : "/abrirCaja";
 
   return (
-    <div className="h-full min-h-[220px]">
-      <Card
-        className="relative h-full min-h-[220px] justify-between rounded-2xl border-border/70 bg-cover bg-center p-0 text-white shadow-none"
-        style={{ backgroundImage: "url('/images/background2.jpg')" }}
-      >
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-br from-slate-950/85 via-slate-900/65 to-slate-950/25"
-        />
-
-        <div className="relative z-10 flex min-h-[220px] flex-col justify-between gap-6 p-5 sm:p-7">
-          <div className="space-y-3">
-            <span className="inline-flex w-fit items-center rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-medium uppercase tracking-wider text-white/90">
-              Panel de control
-            </span>
-            <h1 className="mb-0 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+    <Card className="flex h-full min-h-52 flex-col justify-between gap-6 rounded-2xl border-border/70 bg-card p-5 shadow-sm sm:p-6">
+      <div className="flex items-start justify-between gap-4">
+        <div className="space-y-3">
+          <Badge variant="outline" className="gap-1.5 font-normal">
+            <Store className="size-3.5" aria-hidden="true" />
+            Panel de gestión
+          </Badge>
+          <div className="space-y-1.5">
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
               Hola, {nombre}
             </h1>
-            <p className="mb-0 max-w-xl text-sm leading-6 text-white/75 sm:text-base">
+            <p className="max-w-xl text-sm leading-6 text-muted-foreground">
               {esRestaurante
-                ? "Revisa las ventas, el salón y la operación de tu restaurante."
-                : "Revisa las ventas y el inventario de tu negocio desde un solo lugar."}
+                ? "Un resumen claro de las ventas, el salón y la operación de tu restaurante."
+                : "Un resumen de las ventas y el inventario de tu negocio."}
             </p>
           </div>
-
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <Button
-              asChild
-              className="h-10  rounded-lg px-4  border-amber-50"
-              variant="ghost"
-            >
-              <Link
-                to={
-                  cajaAbierta
-                    ? esRestaurante
-                      ? "/vender/mesas"
-                      : "/vender/ventasLlevar"
-                    : "/abrirCaja"
-                }
-              >
-                Comenzar a vender
-              </Link>
-            </Button>
-            <div className="inline-flex items-center gap-2 text-xs font-medium capitalize text-white/75">
-              <Activity className="size-4" aria-hidden="true" />
-              <span>Hoy, {fecha}</span>
-            </div>
-          </div>
         </div>
-      </Card>
-    </div>
+        <div className="hidden size-12 shrink-0 items-center justify-center rounded-xl border bg-muted/40 text-muted-foreground sm:flex">
+          <Activity className="size-5" aria-hidden="true" />
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <Button asChild className="w-fit gap-2">
+          <Link to={rutaVenta}>
+            {cajaAbierta ? "Continuar venta" : "Abrir caja"}
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        </Button>
+        <div className="inline-flex items-center gap-2 text-sm capitalize text-muted-foreground">
+          <CalendarDays className="size-4" aria-hidden="true" />
+          <span>{fecha}</span>
+        </div>
+      </div>
+    </Card>
   );
 }

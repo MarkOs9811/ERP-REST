@@ -134,14 +134,20 @@ export function FormEditarInventario({ data, onCancel }) {
         ToastAlert("error", response.data.message || "Error al actualizar");
       }
     } catch (error) {
-      console.error(error);
-      const message =
-        error.response?.data?.message || error.message || "Error de conexión";
-      ToastAlert("error", message);
+      const erroresValidacion = error.response?.data?.errors;
+      if (erroresValidacion) {
+        const primerMensaje = Object.values(erroresValidacion).flat()[0];
+        ToastAlert("error", primerMensaje);
+      } else {
+        ToastAlert(
+          "error",
+          error.response?.data?.message || "Ocurrió un error al actualizar.",
+        );
+      }
+      console.error("Detalle validación:", erroresValidacion || error);
     }
   };
 
-  
   if (isLoadingCategorias || isLoadingUnidades) {
     return (
       <div className="p-8 flex justify-center items-center text-muted-foreground text-sm font-medium">

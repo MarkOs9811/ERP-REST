@@ -103,11 +103,7 @@ export function SideBar() {
         "recursos humanos": "rrhh",
         "rr hh": "rrhh",
       }[normalizeModuleName(roleName)] ??
-      roleName
-        .toLowerCase()
-        .replace(/\s+/g, "-")
-        .replace(/\./g, "-")
-        .trim();
+      roleName.toLowerCase().replace(/\s+/g, "-").replace(/\./g, "-").trim();
     return icons[roleKey] || Home;
   };
 
@@ -125,7 +121,8 @@ export function SideBar() {
   const visibleRoles = roles
     .map((role) => ({
       role,
-      name: typeof role === "string" ? role : role?.nombre ?? role?.name ?? "",
+      name:
+        typeof role === "string" ? role : (role?.nombre ?? role?.name ?? ""),
     }))
     .filter(({ name }) => {
       const normalizedName = normalizeModuleName(name);
@@ -168,7 +165,7 @@ export function SideBar() {
       {/*
         NIVEL 1: BARRA PRINCIPAL (Siempre visible, solo iconos)
       */}
-      <div className="z-20 flex h-full w-[72px] shrink-0 flex-col items-center border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
+      <div className="z-20 flex h-full w-18 shrink-0 flex-col items-center border-r border-sidebar-border bg-white dark:bg-sidebar text-sidebar-foreground">
         {/* Header: Logo Empresa */}
         <div className="flex h-16 w-full shrink-0 items-center justify-center">
           {fotoEmpresa && (

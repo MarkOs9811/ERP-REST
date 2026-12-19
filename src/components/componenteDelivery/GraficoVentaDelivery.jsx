@@ -144,10 +144,7 @@ export function GraficoVentasDelivery({ ventasList, load, errorLoad }) {
 
   return (
     <CondicionCarga isLoading={load} isError={errorLoad}>
-      <Card
-        className="shadow-sm rounded-2xl p-4 h-full w-full"
-        style={{ backgroundColor: "var(--bg-card)" }}
-      >
+      <Card className="shadow-sm rounded-2xl p-4 h-full w-full">
         <div className="flex items-center mb-4">
           <div
             className="p-2 rounded-full me-3 flex items-center justify-center"

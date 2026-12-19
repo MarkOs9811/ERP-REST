@@ -6,6 +6,7 @@ import ToastAlert from "../../components/componenteToast/ToastAlert";
 import BannerEditor from "../../components/componenteDelivery/BannerEditor";
 import BannerList from "../../components/componenteDelivery/BannerList";
 import BannerPreview from "../../components/componenteDelivery/BannerPreview";
+import { Badge } from "../../components/ui/badge";
 
 // Arquitectura: Mantenemos las propiedades que necesita la UI aunque no vayan a la BD.
 const INITIAL_CONFIG = {
@@ -84,48 +85,54 @@ const Banner = () => {
   };
 
   return (
-    <div className="banner-generator-container p-2">
-      <div className="w-full">
-        <div className="grid grid-cols-12 gap-4">
-          <div className="col-span-full">
-            <h4 className="generator-title">Generador de Banners</h4>
-            <p className="generator-subtitle">
-              Diseña banners dinámicos con previsualización móvil.
+    <div className="mx-auto w-full max-w-[1440px] space-y-6 px-4 py-6 sm:px-6">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
+          <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
+            Delivery / Marketing
+          </p>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            Banners promocionales
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Diseña campañas y revisa cómo se verán en la aplicación.
+          </p>
+        </div>
+        <Badge variant="outline" className="h-7 w-fit gap-2 px-3">
+          <span
+            className="size-1.5 rounded-full bg-emerald-500"
+            aria-hidden="true"
+          />
+          Generador de banners
+        </Badge>
+      </header>
+
+      <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)]">
+        <div className="min-w-0">
+          <BannerEditor
+            key={isEditing ? `edit-${config.id}` : "new"}
+            initialData={config}
+            onLiveChange={setConfig}
+            onSave={handleSave}
+            isEditing={isEditing}
+            onCancel={handleCancel}
+          />
+        </div>
+
+        <aside className="min-w-0 space-y-3 xl:sticky xl:top-6 xl:self-start">
+          <div>
+            <h2 className="text-sm font-semibold">Vista previa</h2>
+            <p className="text-xs text-muted-foreground">
+              Se actualiza mientras editas el banner.
             </p>
           </div>
-        </div>
-
-        <div className="grid grid-cols-12 gap-5">
-          <div className="col-span-full lg:col-span-7">
-            <BannerEditor
-              key={isEditing ? `edit-${config.id}` : "new"}
-              initialData={config}
-              onLiveChange={setConfig}
-              onSave={handleSave}
-              isEditing={isEditing}
-              onCancel={handleCancel}
-            />
-            <div className="mt-5">
-              <BannerList onEdit={handleEdit} />
-            </div>
-          </div>
-
-          <div className="col-span-full lg:col-span-5">
-            <div className="sticky top-0 z-10" style={{ top: "2rem" }}>
-              <div className="text-center mb-3">
-                <span className="inline-flex items-center text-xs transition-colors rounded-full bg-foreground py-2 px-3 font-bold">
-                  <span
-                    className="me-2 size-2 animate-pulse rounded-full bg-destructive"
-                    aria-hidden="true"
-                  />
-                  MÓVIL PREVIEW
-                </span>
-              </div>
-              <BannerPreview config={config} />
-            </div>
-          </div>
-        </div>
+          <BannerPreview config={config} />
+        </aside>
       </div>
+
+      <section aria-label="Banners configurados">
+        <BannerList onEdit={handleEdit} />
+      </section>
     </div>
   );
 };

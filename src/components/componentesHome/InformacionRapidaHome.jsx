@@ -5,26 +5,28 @@ import { GetAlmacen } from "../../service/serviceAlmacen/GetAlmacen";
 import { getPedidosPendientes } from "../../service/GetPedidosPendientes";
 import {
   AlertCircle,
+  Banknote,
   Boxes,
   Clock3,
   PackageSearch,
-  Store,
+  ReceiptText,
   Table2,
 } from "lucide-react";
 import { formatMoneda } from "../../utils/currency";
 import { Card } from "@/components/ui/card";
 
 export function InformacionRapidaHome({ esRestaurante = false }) {
-  const {
-    data: ventas = [],
-    isLoading: isLoadingVentas,
-    isError: isErrorVentas,
-  } = useQuery({
+  const ventasQuery = useQuery({
     queryKey: ["ventas"],
     queryFn: getVentas,
     refetchOnWindowFocus: false,
     retry: 1,
   });
+  const {
+    data: ventas = [],
+    isLoading: isLoadingVentas,
+    isError: isErrorVentas,
+  } = ventasQuery;
 
   const {
     data: mesas = [],
@@ -68,6 +70,10 @@ export function InformacionRapidaHome({ esRestaurante = false }) {
   const ventasHoy = ventasArray
     .filter((venta) => String(venta.fechaVenta || "").slice(0, 10) === hoy)
     .reduce((total, venta) => total + Number(venta.total || 0), 0);
+  const pedidosHoy = ventasArray.filter(
+    (venta) => String(venta.fechaVenta || "").slice(0, 10) === hoy,
+  ).length;
+  const ticketPromedio = pedidosHoy > 0 ? ventasHoy / pedidosHoy : 0;
 
   const mesasArray = Array.isArray(mesas.data) ? mesas.data : [];
   const mesasOcupadas = mesasArray.filter(
@@ -88,9 +94,19 @@ export function InformacionRapidaHome({ esRestaurante = false }) {
       title: "Ventas hoy",
       value: formatMoneda(ventasHoy),
       description: "Ingresos registrados",
-      icon: Store,
+      icon: Banknote,
       iconClass:
         "bg-emerald-500/10 text-emerald-700 ring-1 ring-emerald-600/10 dark:text-emerald-300",
+      loading: isLoadingVentas,
+      error: isErrorVentas,
+    },
+    {
+      title: "Ticket promedio",
+      value: formatMoneda(ticketPromedio),
+      description: `${pedidosHoy} ventas registradas hoy`,
+      icon: ReceiptText,
+      iconClass:
+        "bg-slate-500/10 text-slate-700 ring-1 ring-slate-600/10 dark:text-slate-300",
       loading: isLoadingVentas,
       error: isErrorVentas,
     },
@@ -128,6 +144,7 @@ export function InformacionRapidaHome({ esRestaurante = false }) {
   ];
   const metricasRetail = [
     metricasRestaurante[0],
+    metricasRestaurante[1],
     {
       title: "Productos en inventario",
       value: Array.isArray(almacen) ? almacen.length : 0,
@@ -138,12 +155,18 @@ export function InformacionRapidaHome({ esRestaurante = false }) {
       loading: isLoadingAlmacen,
       error: isErrorAlmacen,
     },
-    metricasRestaurante[3],
+    metricasRestaurante[4],
   ];
-  const metricas = esRestaurante ? metricasRestaurante : metricasRetail;
+  const metricas = esRestaurante
+    ? metricasRestaurante
+    : metricasRetail;
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div
+      className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${
+        esRestaurante ? "xl:grid-cols-5" : "xl:grid-cols-4"
+      }`}
+    >
       {metricas.map((metrica) => {
         const Icon = metrica.icon;
 
@@ -151,10 +174,10 @@ export function InformacionRapidaHome({ esRestaurante = false }) {
           <Card
             key={metrica.title}
             asChild
-            className="min-w-0 rounded-xl border-border/70 bg-card p-0 text-card-foreground shadow-none"
+            className="group min-w-0 rounded-xl border-border/70 bg-card p-0 text-card-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
           >
             <article
-              className="flex min-h-[148px] flex-col justify-between gap-4 p-4 sm:p-5"
+              className="flex min-h-[158px] flex-col justify-between gap-4 p-4 sm:p-5"
               aria-busy={metrica.loading}
             >
               <div className="flex items-start justify-between gap-3">
@@ -173,15 +196,19 @@ export function InformacionRapidaHome({ esRestaurante = false }) {
                       No disponible
                     </p>
                   ) : (
-                    <p className="mb-0 mt-1 truncate text-2xl font-semibold tracking-tight text-foreground sm:text-[1.7rem]">
+                    <p className="mb-0 mt-1 truncate text-2xl font-semibold tracking-tight text-foreground sm:text-[1.8rem]">
                       {metrica.value}
                     </p>
                   )}
                 </div>
                 <span
-                  className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${metrica.iconClass}`}
+                  className={`relative isolate flex size-12 shrink-0 items-center justify-center rounded-xl ${metrica.iconClass}`}
                 >
-                  <Icon className="size-[18px]" aria-hidden="true" />
+                  <span
+                    className="pointer-events-none absolute inset-0 scale-125 rounded-full bg-current opacity-10 blur-lg transition-opacity duration-200 group-hover:opacity-20"
+                    aria-hidden="true"
+                  />
+                  <Icon className="relative size-6" aria-hidden="true" />
                 </span>
               </div>
               <div>

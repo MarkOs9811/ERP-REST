@@ -7,6 +7,7 @@ import {
   FolderArchive,
   Plus,
   Search,
+  Store,
   Upload,
 } from "lucide-react";
 import { useState } from "react";
@@ -103,6 +104,15 @@ export function Almacen() {
                 size="lg"
               >
                 <FolderArchive /> Transferir
+              </Button>
+              <Button
+                onClick={() => {
+                  navigate("/almacen/transferencia");
+                }}
+                variant="ghostOutline"
+                size="lg"
+              >
+                <Store /> Ver Inventario
               </Button>
             </div>
           </div>

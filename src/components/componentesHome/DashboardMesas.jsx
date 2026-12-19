@@ -1,168 +1,219 @@
-import { useQuery } from "@tanstack/react-query";
-import { GetMesasVender } from "../../service/accionesVender/GetMesasVender";
-import { CondicionCarga } from "../componentesReutilizables/CondicionCarga";
-
-import { Clock, Cookie, Plus } from "lucide-react";
-import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { Button } from "../ui/button";
-import { Card } from "@/components/ui/card";
+import { useQuery } from "@tanstack/react-query";
+import { Clock3, Utensils } from "lucide-react";
+import { Link } from "react-router-dom";
 
-const TiempoOcupacion = ({ fechaApertura }) => {
-  const [minutos, setMinutos] = useState(0);
+import { GetMesasVender } from "../../service/accionesVender/GetMesasVender";
+import { Badge } from "../ui/badge";
+import { Button } from "../ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../ui/card";
+
+function TableOccupancyTime({ openedAt }) {
+  const [minutes, setMinutes] = useState(0);
 
   useEffect(() => {
-    if (!fechaApertura) return;
+    if (!openedAt) return undefined;
 
-    const calcularTiempo = () => {
-      const fechaParseada = new Date(fechaApertura);
-      const ahora = new Date();
-      const diferenciaMs = ahora - fechaParseada;
-      const diffMinutos = Math.floor(diferenciaMs / 60000);
-
-      setMinutos(diffMinutos > 0 ? diffMinutos : 0);
+    const updateTime = () => {
+      const elapsedMinutes = Math.floor(
+        (Date.now() - new Date(openedAt).getTime()) / 60000,
+      );
+      setMinutes(Math.max(0, elapsedMinutes));
     };
 
-    calcularTiempo();
-    const intervalo = setInterval(calcularTiempo, 60000);
+    updateTime();
+    const intervalId = window.setInterval(updateTime, 60000);
+    return () => window.clearInterval(intervalId);
+  }, [openedAt]);
 
-    return () => clearInterval(intervalo);
-  }, [fechaApertura]);
-
-  const esDemorado = minutos >= 60;
+  const duration =
+    minutes >= 60
+      ? `${Math.floor(minutes / 60)} h ${minutes % 60} min`
+      : `${minutes} min`;
 
   return (
     <span
-      className={`flex items-center gap-1 text-xs font-semibold ${
-        esDemorado ? "text-destructive" : "text-muted-foreground"
+      className={`inline-flex items-center gap-1 text-xs ${
+        minutes >= 60 ? "text-destructive" : "text-muted-foreground"
       }`}
     >
-      <Clock size={13} /> {minutos} min
+      <Clock3 className="size-3.5" aria-hidden="true" />
+      {duration}
     </span>
   );
-};
+}
+
 export function DashboardMesas() {
   const {
-    data: mesas,
-    isLoading: loading,
-    isError: error,
+    data: tablesResponse,
+    isLoading,
+    isError,
   } = useQuery({
     queryKey: ["mesasVender"],
     queryFn: GetMesasVender,
     refetchOnWindowFocus: true,
   });
 
-  // FIX: Si tu API devuelve { data: [...] } lo extraemos.
-  // Si ya es un array, lo tomamos directo. Si llega vacío o undefined, pasamos un [].
-  const listaMesas = Array.isArray(mesas) ? mesas : mesas?.data || [];
+  const tables = Array.isArray(tablesResponse)
+    ? tablesResponse
+    : Array.isArray(tablesResponse?.data)
+      ? tablesResponse.data
+      : [];
+  const occupied = tables.filter((table) => Number(table.estado) === 0).length;
+  const available = tables.filter((table) => Number(table.estado) === 1).length;
+  const reserved = tables.filter((table) => Number(table.estado) > 1).length;
+  const occupancy = tables.length
+    ? Math.round((occupied / tables.length) * 100)
+    : 0;
 
   return (
-    <Card className="salon-container m-0 flex h-full min-h-[300px] flex-col rounded-2xl border-border/70 bg-card p-4 text-card-foreground shadow-none">
-      <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-3">
-          <span
-            className="flex size-10 shrink-0 items-center justify-center rounded-full"
-            style={{
-              background: "var(--bg-emerald-soft)",
-              color: "var(--fw-emerald)",
-            }}
-          >
-            <Cookie size={22} />
+    <Card className="h-full overflow-hidden border-border/70 bg-card shadow-sm">
+      <CardHeader className="flex flex-col gap-4 border-b p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border bg-background text-foreground">
+            <Utensils className="size-5" aria-hidden="true" />
           </span>
-          <div>
-            <h2 className="mb-0 text-base font-semibold">Salón de mesas</h2>
-            <p className="mb-0 text-xs text-muted-foreground">
-              {listaMesas.length} mesas
+          <div className="space-y-1">
+            <CardTitle className="text-base">Salón y mesas</CardTitle>
+            <CardDescription>
+              {isLoading
+                ? "Actualizando el estado del salón..."
+                : `${occupied} de ${tables.length} mesas ocupadas`}
+            </CardDescription>
+          </div>
+        </div>
+
+        <Button asChild size="sm" variant="outline" className="w-fit gap-2">
+          <Link to="/ventas/mesas">
+            Gestionar mesas
+            <Utensils className="size-3.5" aria-hidden="true" />
+          </Link>
+        </Button>
+      </CardHeader>
+
+      <CardContent className="space-y-4 p-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="outline" className="gap-1.5 font-normal">
+            <span className="size-1.5 rounded-full bg-emerald-600" />
+            {available} libres
+          </Badge>
+          <Badge variant="outline" className="gap-1.5 font-normal">
+            <span className="size-1.5 rounded-full bg-amber-500" />
+            {occupied} ocupadas
+          </Badge>
+          {reserved > 0 && (
+            <Badge variant="outline" className="gap-1.5 font-normal">
+              <span className="size-1.5 rounded-full bg-sky-600" />
+              {reserved} reservadas
+            </Badge>
+          )}
+          <div
+            className="ml-auto flex min-w-32 items-center gap-2"
+            role="progressbar"
+            aria-label="Ocupación del salón"
+            aria-valuenow={occupancy}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+              <div
+                className="h-full rounded-full bg-primary transition-[width] duration-500"
+                style={{ width: `${occupancy}%` }}
+              />
+            </div>
+            <span className="text-xs tabular-nums text-muted-foreground">
+              {occupancy}%
+            </span>
+          </div>
+        </div>
+
+        {isLoading ? (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+            {[1, 2, 3].map((item) => (
+              <div
+                key={item}
+                className="h-32 animate-pulse rounded-lg border bg-muted/50"
+              />
+            ))}
+          </div>
+        ) : isError ? (
+          <p className="rounded-lg border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive" role="alert">
+            No se pudo cargar el estado de las mesas.
+          </p>
+        ) : tables.length === 0 ? (
+          <div className="flex min-h-44 flex-col items-center justify-center gap-2 rounded-lg border border-dashed bg-muted/20 p-6 text-center">
+            <Utensils className="size-6 text-muted-foreground" aria-hidden="true" />
+            <p className="text-sm font-medium">Aún no hay mesas registradas</p>
+            <p className="text-xs text-muted-foreground">
+              Configura el salón para ver su actividad aquí.
             </p>
           </div>
-          <Button asChild size="default">
-            <Link to="/ventas/mesas">
-              <Plus size={16} />{" "}
-              {listaMesas.length === 0 ? "Crear mesas" : "Gestionar mesas"}
-            </Link>
-          </Button>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <span className="status-badge badge-libre">
-            <span className="dot dot-libre"></span> LIBRE (
-            {listaMesas.filter((m) => Number(m.estado) === 1).length})
-          </span>
-          <span className="status-badge badge-ocupado">
-            <span className="dot dot-ocupado"></span> OCUPADO (
-            {listaMesas.filter((m) => Number(m.estado) === 0).length})
-          </span>
-          <span className="status-badge badge-reservado">
-            <span className="dot dot-reservado"></span> RESERVADO
-          </span>
-        </div>
-      </div>
-
-      {/* --- GRID VISUAL --- */}
-      <CondicionCarga isLoading={loading} isError={error} mode="cards">
-        <div className="home-salon-grid min-h-0 flex-1">
-          {listaMesas.length === 0 && !loading && (
-            <div className="rounded-lg border-amber-500/30 bg-amber-500/10 p-4 text-center text-sm text-amber-800 dark:text-amber-300">
-              No se encontraron mesas.
-            </div>
-          )}
-
+        ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
-            {listaMesas.map((mesa) => {
-              const isLibre = Number(mesa.estado) === 1;
-              const statusClass = isLibre ? "libre" : "ocupado";
+            {tables.map((table) => {
+              const isAvailable = Number(table.estado) === 1;
+              const isReserved = Number(table.estado) > 1;
 
               return (
-                <div className="min-w-0" key={mesa.id}>
-                  <Card
-                    className={`mesa-card-flat flex h-full min-h-32 w-full flex-col rounded-lg p-3 text-left text-foreground ${
-                      isLibre
-                        ? "border-emerald-500/40 bg-emerald-500/5"
-                        : "border-rose-500/40 bg-rose-500/5"
-                    }`}
-                  >
-                    <div className="mb-3 flex w-full items-center justify-between">
-                      <span className="mesa-capacidad-flat text-xs text-muted-foreground">
-                        CAPACIDAD: {mesa.capacidad}p
-                      </span>
-                      <span className={`dot dot- ${statusClass}`}></span>
-                    </div>
+                <Card
+                  key={table.id}
+                  className={`gap-3 rounded-lg p-4 shadow-none transition-colors ${
+                    isAvailable
+                      ? "border-border bg-background hover:bg-muted/30"
+                      : isReserved
+                        ? "border-sky-500/30 bg-sky-500/5"
+                        : "border-amber-500/30 bg-amber-500/5"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs text-muted-foreground">
+                      Capacidad · {table.capacidad} personas
+                    </span>
+                    <Badge
+                      variant="outline"
+                      className={
+                        isAvailable
+                          ? "border-emerald-600/20 text-emerald-700 dark:text-emerald-400"
+                          : isReserved
+                            ? "border-sky-600/20 text-sky-700 dark:text-sky-400"
+                            : "border-amber-600/20 text-amber-700 dark:text-amber-400"
+                      }
+                    >
+                      {isAvailable
+                        ? "Libre"
+                        : isReserved
+                          ? "Reservada"
+                          : "Ocupada"}
+                    </Badge>
+                  </div>
 
-                    <h4 className="mesa-numero-flat">Mesa {mesa.numero}</h4>
-
-                    <div className="mesa-footer-flat mt-auto w-full pt-4">
-                      {Number(mesa.estado) === 0 && (
-                        <div className="mesa-total-preview mt-2 flex flex-col gap-1">
-                          <div className="flex items-center justify-between gap-2">
-                            <span
-                              className="text-xs text-muted-foreground"
-                              style={{
-                                fontSize: "0.65rem",
-                                fontWeight: "700",
-                                letterSpacing: "0.5px",
-                              }}
-                            >
-                              TOTAL ACTUAL
-                            </span>
-                            {mesa.tiempo_apertura && (
-                              <TiempoOcupacion
-                                fechaApertura={mesa.tiempo_apertura}
-                              />
-                            )}
-                          </div>
-                          <span className="text-base font-bold">
-                            S/ {Number(mesa.total || 0).toFixed(2)}
-                          </span>
-                        </div>
+                  <div className="flex items-end justify-between gap-3">
+                    <div>
+                      <p className="text-lg font-semibold tracking-tight">
+                        Mesa {table.numero}
+                      </p>
+                      {!isAvailable && !isReserved && table.tiempo_apertura && (
+                        <TableOccupancyTime openedAt={table.tiempo_apertura} />
                       )}
                     </div>
-                  </Card>
-                </div>
+                    {!isAvailable && !isReserved && (
+                      <span className="text-sm font-semibold tabular-nums">
+                        S/ {Number(table.total || 0).toFixed(2)}
+                      </span>
+                    )}
+                  </div>
+                </Card>
               );
             })}
           </div>
-        </div>
-      </CondicionCarga>
+        )}
+      </CardContent>
     </Card>
   );
 }

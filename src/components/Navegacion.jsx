@@ -27,7 +27,7 @@ export function Navegacion({ tipoNavegacion = null }) {
   const pathnames = location.pathname.split("/").filter((x) => x);
   const navigate = useNavigate();
   const { user: rol } = useAuth();
-  
+
   const nombreCargo = rol?.empleado?.cargo?.nombre?.toLowerCase() || "";
 
   const palabrasBloqueadas = [
@@ -204,7 +204,6 @@ export function Navegacion({ tipoNavegacion = null }) {
 
         {/* --- CONTENEDOR DERECHO (Buscador + Acciones) --- */}
         <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
-          
           {/* --- BUSCADOR MINIMALISTA MODERNIZADO --- */}
           <div className="relative hidden w-64 md:block" ref={searchRef}>
             <Search
@@ -230,7 +229,7 @@ export function Navegacion({ tipoNavegacion = null }) {
               }}
               onKeyDown={handleSearchKeyDown}
             />
-            
+
             {/* DROPDOWN FLUIDO */}
             {showSearchDropdown && searchTerm.trim() !== "" && (
               <div className="absolute left-0 top-full z-50 mt-1.5 w-full overflow-hidden rounded-md border border-border bg-popover shadow-lg animate-in fade-in-0 zoom-in-95">
@@ -256,7 +255,10 @@ export function Navegacion({ tipoNavegacion = null }) {
                             onMouseEnter={() => setActiveSearchIndex(idx)}
                             onClick={() => selectSearchOption(item)}
                           >
-                            <Search size={14} className="mr-2 opacity-50 shrink-0" />
+                            <Search
+                              size={14}
+                              className="mr-2 opacity-50 shrink-0"
+                            />
                             <span className="truncate">{item.label}</span>
                           </button>
                         </li>

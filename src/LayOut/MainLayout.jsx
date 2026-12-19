@@ -164,7 +164,7 @@ export const MainLayout = () => {
   };
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-background">
+    <div className="flex h-screen w-full overflow-hidden ">
       <BotonAgenteAi />
       {showFullLayout && (
         <div className="sidebar-main-wrapper shrink-0">
@@ -186,7 +186,7 @@ export const MainLayout = () => {
         </div>
       )}
 
-      <div className="content-wrapper relative flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
+      <div className="content-wrapper relative bg-gray-50 dark:bg-stone-950 flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
         <div className="sticky top-0 z-40 shrink-0 border-b border-border/70 bg-background/70 backdrop-blur-md">
           {!showHeader && <Header tipoHeader={esRolEspecial} />}
           {showFullLayout && <Header tipoHeader={esRolEspecial} />}
@@ -196,7 +196,7 @@ export const MainLayout = () => {
           {!showHeader && <Navegacion tipoNavegacion={esRolEspecial} />}
         </div>
 
-        <main className="min-h-0 flex-1 bg-background px-3 py-4 sm:px-4 lg:px-5">
+        <main className="min-h-0 flex-1 px-3 py-4 sm:px-4 lg:px-5">
           <ContenedorPrincipal>
             <ToastContainer />
             <Routes>
