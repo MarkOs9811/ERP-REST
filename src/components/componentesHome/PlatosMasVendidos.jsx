@@ -12,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "../ui/card";
+import { Skeleton } from "../ui/skeleton";
 
 const getDateKey = (value) => {
   if (!value) return null;
@@ -82,7 +83,11 @@ export function PlatoMasVendido() {
             <Award className="size-5" aria-hidden="true" />
           </span>
           <div className="space-y-1">
-            <CardTitle className="text-sm">Platos más vendidos</CardTitle>
+            <CardTitle asChild>
+              <h2 className="text-base font-semibold">
+                Platos más vendidos
+              </h2>
+            </CardTitle>
             <CardDescription>
               Los favoritos de este mes.
             </CardDescription>
@@ -96,9 +101,9 @@ export function PlatoMasVendido() {
           <div className="space-y-2" role="status" aria-label="Cargando platos vendidos">
             {[1, 2, 3, 4].map((item) => (
               <div key={item} className="flex items-center gap-3 py-2">
-                <div className="size-7 animate-pulse rounded-full bg-muted" />
-                <div className="size-10 animate-pulse rounded-md bg-muted" />
-                <div className="h-4 flex-1 animate-pulse rounded bg-muted" />
+                <Skeleton className="size-7 rounded-full" />
+                <Skeleton className="size-10 rounded-md" />
+                <Skeleton className="h-4 flex-1" />
               </div>
             ))}
           </div>

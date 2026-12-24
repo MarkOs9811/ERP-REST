@@ -25,6 +25,9 @@ import {
   GiftIcon,
   MessageCircleHeart,
   Calendar1Icon,
+  Utensils,
+  Package2,
+  TagsIcon,
 } from "lucide-react";
 
 export const subMenuGroups = {
@@ -65,12 +68,12 @@ export const subMenuGroups = {
     { label: "Ajustes", path: "/rrhh/ajustes", icon: <Settings2 size={18} /> },
   ],
   "/platos": [
-    { label: "Platos", path: "/platos", icon: <Box size={18} /> },
-    { label: "Combos", path: "/platos/combos", icon: <Box size={18} /> },
+    { label: "Platos", path: "/platos", icon: <Utensils size={18} /> },
+    { label: "Combos", path: "/platos/combos", icon: <Package2 size={18} /> },
     {
       label: "Categorias",
       path: "/platos/categorias",
-      icon: <Box size={18} />,
+      icon: <TagsIcon size={18} />,
     },
   ],
   "/clientes": [

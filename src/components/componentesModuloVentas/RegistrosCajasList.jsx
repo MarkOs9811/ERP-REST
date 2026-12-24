@@ -5,6 +5,7 @@ import { GetRegistrosCajas } from "../../service/accionesVentas/GetRegistrosCaja
 
 // 🔥 IMPORTAMOS EL HELPER DE MONEDA
 import { formatMoneda } from "../../utils/currency";
+import { Skeleton } from "../ui/skeleton";
 
 export function RegistrosCajasList({ search }) {
   const [registrosCajasFilter, setRegistrosCajasFilter] = useState([]);
@@ -162,6 +163,39 @@ export function RegistrosCajasList({ search }) {
     },
   ];
 
+  if (loadingRegistrosCajas) {
+    return (
+      <div aria-busy="true" className="space-y-3 p-4">
+        <span className="sr-only" role="status">
+          Cargando registros de caja...
+        </span>
+        <div className="flex gap-3 border-b pb-3">
+          {[0, 1, 2, 3, 4, 5].map((item) => (
+            <Skeleton key={item} className="h-4 flex-1" />
+          ))}
+        </div>
+        {[0, 1, 2, 3, 4, 5].map((item) => (
+          <div key={item} className="flex items-center gap-3 py-2">
+            {[0, 1, 2, 3, 4, 5].map((cell) => (
+              <Skeleton key={cell} className="h-4 flex-1" />
+            ))}
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (errorRegistrosCajas) {
+    return (
+      <p
+        role="alert"
+        className="m-4 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+      >
+        No se pudieron cargar los registros de caja.
+      </p>
+    );
+  }
+
   return (
     <div>
       <TablasGenerales
@@ -169,8 +203,6 @@ export function RegistrosCajasList({ search }) {
         columnas={column}
         conditionalRowStyles={conditionalRowStyles}
       />
-      {loadingRegistrosCajas && <div>Cargando registros...</div>}
-      {errorRegistrosCajas && <div>Error al cargar registros</div>}
     </div>
   );
 }

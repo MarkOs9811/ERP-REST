@@ -143,7 +143,7 @@ export default function FormAddReservarMesa({
           }}
         >
           <Info size={18} className="shrink-0 mt-1" />
-          <span style={{ fontSize: "0.85rem", lineHeight: "1.4" }}>
+          <span className="text-sm leading-relaxed">
             El sistema bloquea la mesa por un rango de <strong>2 horas</strong>.
             Las mesas cruzadas no se podrán seleccionar.
           </span>
@@ -187,10 +187,7 @@ export default function FormAddReservarMesa({
               })}
             </select>
             {(!fechaSeleccionada || !horaSeleccionada) && (
-              <small
-                className="text-destructive mt-1 block"
-                style={{ fontSize: "0.7rem", fontWeight: "600" }}
-              >
+              <small className="mt-1 block text-xs font-medium text-destructive">
                 * Selecciona fecha y hora primero
               </small>
             )}
@@ -237,7 +234,7 @@ export default function FormAddReservarMesa({
           className="btn-cerrar flex items-center gap-2 px-3 font-bold text-foreground shadow-sm"
           onClick={volverALista}
           disabled={loading}
-          variant="default"
+          variant="outline"
         >
           <ArrowLeft size={16} /> Volver
         </Button>

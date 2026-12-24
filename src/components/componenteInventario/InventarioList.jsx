@@ -18,6 +18,7 @@ import ModalRight from "../componentesReutilizables/ModalRight";
 import { FormEditarInventario } from "./FormEditarInventario";
 import { AlertCircle, Eye, EyeIcon } from "lucide-react";
 import { Button } from "../ui/button";
+import { Skeleton } from "../ui/skeleton";
 
 export function InventarioList({ search }) {
   const [inventario, setInvetario] = useState([]);
@@ -296,8 +297,37 @@ export function InventarioList({ search }) {
     // Aquí puedes agregar más columnas si lo necesitas
   ];
   // Paso 3: Renderizado
-  if (isLoading) return <div>Cargando...</div>;
-  if (isError) return <div>Error al cargar el inventario</div>;
+  if (isLoading) {
+    return (
+      <div aria-busy="true" className="space-y-3 p-4">
+        <span className="sr-only" role="status">
+          Cargando inventario...
+        </span>
+        <div className="flex gap-3 border-b pb-3">
+          {[0, 1, 2, 3, 4].map((item) => (
+            <Skeleton key={item} className="h-4 flex-1" />
+          ))}
+        </div>
+        {[0, 1, 2, 3, 4, 5].map((item) => (
+          <div key={item} className="flex items-center gap-3 py-2">
+            {[0, 1, 2, 3, 4].map((cell) => (
+              <Skeleton key={cell} className="h-4 flex-1" />
+            ))}
+          </div>
+        ))}
+      </div>
+    );
+  }
+  if (isError) {
+    return (
+      <p
+        role="alert"
+        className="m-4 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+      >
+        No se pudo cargar el inventario.
+      </p>
+    );
+  }
 
   // Renderizamos la tabla cuando todo está correcto
   return (

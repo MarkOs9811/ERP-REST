@@ -10,8 +10,7 @@ import FormAddReservarMesa from "../../components/componentesVentas/reservasMesa
 import { GetMesasVender } from "../../service/accionesVender/GetMesasVender";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-
-// ✅ Importamos el formulario
+import { Skeleton } from "../../components/ui/skeleton";
 
 export function ReservasMesas() {
   const [modalDelete, setModalDelete] = useState({
@@ -32,7 +31,12 @@ export function ReservasMesas() {
   );
 
   // 1. Obtener Reservas
-  const { data: reservas = [] } = useQuery({
+  const {
+    data: reservas = [],
+    isLoading: reservasLoading,
+    isError: reservasError,
+    refetch: refetchReservas,
+  } = useQuery({
     queryKey: ["reservasActivas"],
     queryFn: async () => {
       const response = await axiosInstance.get("/vender/reservas");
@@ -74,15 +78,18 @@ export function ReservasMesas() {
   );
 
   return (
-    <Card className="overflow-hidden">
+    <Card className="overflow-hidden ">
       {vistaReserva === "lista" ? (
         <>
-          <CardHeader className="flex justify-between items-center">
-            <h4 className="mb-0">Reservas de mesas</h4>
+          <CardHeader className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+            <h1 className="mb-0 text-2xl font-semibold tracking-tight sm:text-3xl">
+              Reservas de mesas
+            </h1>
             <div className="flex gap-2">
               <div className="flex w-full items-stretch">
                 <input
                   type="date"
+                  aria-label="Filtrar reservas por fecha"
                   className="h-9 w-full rounded-md px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 border-s-0 ps-3 bg-muted"
                   value={fechaFiltro}
                   onChange={(e) => setFechaFiltro(e.target.value)}
@@ -90,6 +97,7 @@ export function ReservasMesas() {
                 />
               </div>
               <Button
+                disabled={loading || error || reservasLoading || reservasError}
                 className="btn-principal flex items-center gap-1"
                 onClick={() => {
                   setReservaEdit(null); // Limpiamos edición = "Nueva Reserva"
@@ -104,7 +112,45 @@ export function ReservasMesas() {
           </CardHeader>
 
           <CardContent className="p-0">
-            {reservasFiltradas.length === 0 ? (
+            {loading || reservasLoading ? (
+              <div
+                aria-busy="true"
+                className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 lg:grid-cols-3"
+              >
+                <span className="sr-only" role="status">
+                  Cargando reservas...
+                </span>
+                {[0, 1, 2, 3, 4, 5].map((item) => (
+                  <Card key={item} className="space-y-3 p-4">
+                    <Skeleton className="h-5 w-2/3" />
+                    <div className="flex gap-2">
+                      <Skeleton className="h-6 w-16" />
+                      <Skeleton className="h-6 w-20" />
+                      <Skeleton className="h-6 w-14" />
+                    </div>
+                    <Skeleton className="h-4 w-full" />
+                  </Card>
+                ))}
+              </div>
+            ) : error || reservasError ? (
+              <div
+                role="alert"
+                className="m-4 flex flex-col gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive sm:flex-row sm:items-center sm:justify-between"
+              >
+                <span>No se pudieron cargar las reservas o las mesas.</span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    refetch();
+                    refetchReservas();
+                  }}
+                  className="w-full sm:w-auto"
+                >
+                  Reintentar
+                </Button>
+              </div>
+            ) : reservasFiltradas.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-5 text-muted-foreground h-full">
                 <CalendarDays size={40} className="mb-2 opacity-50" />
                 <p className="mb-0">

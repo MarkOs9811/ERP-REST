@@ -27,6 +27,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Skeleton } from "../../components/ui/skeleton";
 
 export function Mesas() {
   const [modalOpen, setModalOpen] = useState(false);
@@ -70,8 +71,10 @@ export function Mesas() {
     <div className="grid grid-cols-12 gap-3">
       <div className="col-span-full md:col-span-12">
         <Card className="">
-          <CardHeader className="flex justify-between items-center border-0">
-            <h4 className="mb-0">Gestión de Mesas</h4>
+          <CardHeader className="flex flex-col items-start justify-between gap-3 border-0 sm:flex-row sm:items-center">
+            <h1 className="mb-0 text-2xl font-semibold tracking-tight sm:text-3xl">
+              Gestión de mesas
+            </h1>
             <Button
               className="btn-principal"
               title="Agregar nueva mesa"
@@ -88,19 +91,43 @@ export function Mesas() {
           </CardHeader>
 
           <CardContent className="p-4">
-            {/* --- INICIO: Manejo de Estados de Carga/Error (¡MUY IMPORTANTE!) --- */}
             {isLoading && (
-              <div className="text-center p-5">
-                <span className="load"></span> {/* Asumo tu spinner */}
-                <p className="text-muted-foreground mt-2">Cargando mesas...</p>
+              <div
+                aria-busy="true"
+                className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+              >
+                <span className="sr-only" role="status">
+                  Cargando mesas...
+                </span>
+                {[0, 1, 2, 3, 4, 5, 6, 7].map((item) => (
+                  <Card key={item} className="p-4">
+                    <Skeleton className="mx-auto size-9 rounded-full" />
+                    <Skeleton className="mx-auto mt-3 h-5 w-28" />
+                    <Skeleton className="mx-auto mt-2 h-5 w-20" />
+                    <Skeleton className="mt-4 h-px w-full" />
+                    <Skeleton className="mt-3 h-4 w-2/3" />
+                    <Skeleton className="mt-2 h-4 w-1/2" />
+                    <div className="mt-4 flex justify-center gap-2">
+                      <Skeleton className="h-8 w-8" />
+                      <Skeleton className="h-8 w-8" />
+                    </div>
+                  </Card>
+                ))}
               </div>
             )}
 
             {isError && (
-              <div className="text-center p-5 text-destructive">
-                <AlertTriangle className="mx-auto mb-2" size={40} />
-                <h5>Error al Cargar</h5>
-                <p>No se pudieron obtener los datos de las mesas.</p>
+              <div
+                role="alert"
+                className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
+              >
+                <div className="flex items-center gap-2 font-semibold">
+                  <AlertTriangle size={18} />
+                  No se pudieron cargar las mesas
+                </div>
+                <p className="mb-0 mt-1">
+                  Intenta actualizar la vista nuevamente.
+                </p>
               </div>
             )}
 
@@ -113,8 +140,12 @@ export function Mesas() {
                       size={40}
                       className="text-muted-foreground mx-auto mb-2"
                     />
-                    <h5>No hay mesas registradas</h5>
-                    <p>Comienza agregando una nueva mesa.</p>
+                    <h2 className="text-base font-semibold">
+                      No hay mesas registradas
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                      Comienza agregando una nueva mesa.
+                    </p>
                   </div>
                 ) : (
                   // Ahora 'dummyMesas' SÍ es un array y .map() funcionará
@@ -142,9 +173,9 @@ export function Mesas() {
 
                           {/* Info */}
                           <CardTitle asChild>
-                            <h5 className="mt-2 mb-1">
+                            <h3 className="mb-1 mt-2 text-base font-semibold">
                               Mesa N° {mesa?.numero}
-                            </h5>
+                            </h3>
                           </CardTitle>
                           <div>
                             <span

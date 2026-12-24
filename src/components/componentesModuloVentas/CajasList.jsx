@@ -1,4 +1,3 @@
-import { Cargando } from "../componentesReutilizables/Cargando";
 import { capitalizeFirstLetter } from "../../hooks/FirstLetterUp";
 import ModalAlertQuestion from "../componenteToast/ModalAlertQuestion";
 import axiosInstance from "../../api/AxiosInstance";
@@ -20,6 +19,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
+import { Skeleton } from "../ui/skeleton";
 
 
 export function CajasList({ search }) {
@@ -40,6 +40,7 @@ export function CajasList({ search }) {
     data: cajas = [],
     isLoading,
     isError,
+    error,
   } = useQuery({
     queryKey: ["cajas"],
     queryFn: GetCajas,
@@ -48,14 +49,34 @@ export function CajasList({ search }) {
   });
 
   if (isLoading) {
-    return <Cargando />;
+    return (
+      <div
+        aria-busy="true"
+        className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3"
+      >
+        <span className="sr-only" role="status">
+          Cargando cajas...
+        </span>
+        {[0, 1, 2, 3].map((item) => (
+          <Card key={item} className="space-y-4 p-4">
+            <Skeleton className="h-5 w-2/3" />
+            <div className="flex items-center justify-between">
+              <Skeleton className="h-5 w-24 rounded-full" />
+              <Skeleton className="h-4 w-20" />
+            </div>
+          </Card>
+        ))}
+      </div>
+    );
   }
 
   if (isError) {
     return (
-      <div className="error-message">
-        <h2>Error:</h2>
-        <pre>{isError.message || "Error al cargar"}</pre>
+      <div
+        role="alert"
+        className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+      >
+        {error?.message || "No se pudieron cargar las cajas."}
       </div>
     );
   }
@@ -121,10 +142,12 @@ export function CajasList({ search }) {
     <div className="grid grid-cols-1 md:grid-cols-12 gap-3 m-0 w-full">
       {Array.isArray(cajas) && cajas.length > 0 ? (
         cajas.map((item) => (
-          <div className="lg:col-span-3 md:col-span-4 col-span-full">
-            <Card className="w-full" key={item.id}>
+          <div key={item.id} className="lg:col-span-3 md:col-span-4 col-span-full">
+            <Card className="w-full">
               <CardHeader className="relative">
-                <p className="h4">{capitalizeFirstLetter(item.nombreCaja)}</p>
+                <h3 className="pr-10 text-base font-semibold">
+                  {capitalizeFirstLetter(item.nombreCaja)}
+                </h3>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button

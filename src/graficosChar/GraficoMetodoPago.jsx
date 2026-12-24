@@ -1,8 +1,8 @@
 import React, { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getVentas } from "../service/ObtenerVentasDetalle";
-import { Cargando } from "../components/componentesReutilizables/Cargando";
 import { Crown, PieChart } from "lucide-react";
+import { Skeleton } from "../components/ui/skeleton";
 
 const GraficoMetodoPago = () => {
   const {
@@ -37,7 +37,23 @@ const GraficoMetodoPago = () => {
       .sort((a, b) => b.cantidad - a.cantidad);
   }, [listVentas]);
 
-  if (isLoading) return <Cargando />;
+  if (isLoading) {
+    return (
+      <div aria-busy="true" className="space-y-3">
+        <span className="sr-only" role="status">
+          Cargando métodos de pago...
+        </span>
+        <Skeleton className="h-5 w-2/3" />
+        <Skeleton className="mx-auto my-5 size-28 rounded-full" />
+        {[0, 1, 2].map((item) => (
+          <div key={item} className="flex justify-between gap-3">
+            <Skeleton className="h-4 w-1/2" />
+            <Skeleton className="h-4 w-10" />
+          </div>
+        ))}
+      </div>
+    );
+  }
   if (isError) return <p className="text-destructive p-3">Error al cargar datos</p>;
 
   const metodoTop = metodos[0];
@@ -59,13 +75,10 @@ const GraficoMetodoPago = () => {
         </span>
 
         <div className="flex flex-col grow">
-          <span
-            className="font-bold"
-            style={{ color: "var(--text-main)", fontSize: "1.1rem" }}
-          >
+          <h3 className="text-base font-semibold tracking-tight text-foreground">
             Métodos de Pago
-          </span>
-          <span style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>
+          </h3>
+          <span className="text-sm text-muted-foreground">
             Porcentaje de uso en ventas
           </span>
         </div>

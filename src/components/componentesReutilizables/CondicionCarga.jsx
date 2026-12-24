@@ -1,15 +1,107 @@
-import React from "react";
-
 import { AlertTriangle } from "lucide-react";
+import { Skeleton } from "../ui/skeleton";
 
 export function CondicionCarga({
   isLoading,
   isError,
   children,
   mode = "default",
+  loadingType = "spinner",
   errorMessage = "No se pudo cargar la información.",
 }) {
   if (isLoading) {
+    if (loadingType === "skeleton") {
+      if (mode === "single-card") {
+        return (
+          <div
+            aria-busy="true"
+            className="flex h-full min-h-28 w-full flex-col justify-between rounded-xl border bg-card p-4"
+          >
+            <span className="sr-only" role="status">
+              Cargando...
+            </span>
+            <Skeleton className="h-4 w-2/5" />
+            <Skeleton className="mt-4 h-8 w-3/5" />
+            <Skeleton className="mt-3 h-3 w-1/3" />
+          </div>
+        );
+      }
+
+      if (mode === "cards") {
+        return (
+          <div
+            aria-busy="true"
+            className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+          >
+            <span className="sr-only" role="status">
+              Cargando...
+            </span>
+            {[0, 1, 2, 3].map((item) => (
+              <div key={item} className="rounded-xl border bg-card p-4">
+                <Skeleton className="mx-auto size-10 rounded-full" />
+                <Skeleton className="mx-auto mt-3 h-4 w-2/3" />
+                <Skeleton className="mx-auto mt-2 h-3 w-1/2" />
+                <Skeleton className="mt-4 h-8 w-full" />
+              </div>
+            ))}
+          </div>
+        );
+      }
+
+      if (mode === "list") {
+        return (
+          <div aria-busy="true" className="space-y-3 p-3">
+            <span className="sr-only" role="status">
+              Cargando...
+            </span>
+            {[0, 1, 2, 3].map((item) => (
+              <div
+                key={item}
+                className="flex items-center gap-3 rounded-xl border bg-card p-3"
+              >
+                <Skeleton className="size-10 shrink-0 rounded-lg" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <Skeleton className="h-4 w-2/5" />
+                  <Skeleton className="h-3 w-3/5" />
+                </div>
+                <Skeleton className="h-8 w-16 shrink-0" />
+              </div>
+            ))}
+          </div>
+        );
+      }
+
+      if (mode === "chart") {
+        return (
+          <div
+            aria-busy="true"
+            className="min-h-64 space-y-4 rounded-xl border bg-card p-4"
+          >
+            <span className="sr-only" role="status">
+              Cargando...
+            </span>
+            <Skeleton className="h-5 w-2/5" />
+            <Skeleton className="h-4 w-3/5" />
+            <Skeleton className="mt-5 h-44 w-full" />
+          </div>
+        );
+      }
+
+      return (
+        <div
+          aria-busy="true"
+          className="w-full space-y-3 rounded-xl border bg-card p-4"
+        >
+          <span className="sr-only" role="status">
+            Cargando...
+          </span>
+          <Skeleton className="h-5 w-1/3" />
+          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-4 w-2/3" />
+        </div>
+      );
+    }
+
     // === NUEVO MODO: SINGLE CARD (Para widgets individuales) ===
     if (mode === "single-card") {
       return (

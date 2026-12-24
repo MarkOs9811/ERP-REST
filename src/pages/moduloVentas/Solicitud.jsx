@@ -19,10 +19,10 @@ export function Solicitud() {
           <CardHeader className="flex flex-col items-stretch gap-4 border-b border-border/70 px-5 py-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <div className="flex items-center">
               <CardTitle asChild>
-                <h4 className="mb-0">
+                <h1 className="mb-0 text-2xl font-semibold tracking-tight sm:text-3xl">
                   Mis Solicitudes
                   <span className="ml-2 inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">Almacén</span>
-                </h4>
+                </h1>
               </CardTitle>
             </div>
 

@@ -15,6 +15,7 @@ import { GetCategoria } from "../../service/serviceAlmacen/GetCategoria";
 import { GetAreas } from "../../service/GetAreas";
 import { GetUnidades } from "../../service/serviceAlmacen/GetUnidades";
 import { Button } from "../ui/button";
+import { Skeleton } from "../ui/skeleton";
 
 export function FormEditarSolicitud({ dataSolicitud, onClose }) {
   const queryClient = useQueryClient();
@@ -112,6 +113,7 @@ export function FormEditarSolicitud({ dataSolicitud, onClose }) {
       <form
         onSubmit={handleSubmit(onSubmit)}
         className="flex flex-col grow h-full"
+        aria-busy={loadingCategorias || loadingAreas || loadingUmedidas}
         style={{ minHeight: 0 }}
       >
         <div className="grid grid-cols-12 gap-3">
@@ -160,21 +162,24 @@ export function FormEditarSolicitud({ dataSolicitud, onClose }) {
             <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
               <ListChecks size={18} /> Unidad
             </label>
-            <select
-              className={`h-9 w-full appearance-auto rounded-md border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${errors.idUnidad ? "border-destructive focus-visible:ring-destructive" : ""}`}
-              {...register("idUnidad", {
-                required: "La unidad es obligatoria",
-              })}
-              disabled={loadingUmedidas}
-            >
-              <option value="">Selecciona unidad</option>
-              {UmedidasResponse &&
-                UmedidasResponse.map((unidad) => (
-                  <option key={unidad.id} value={unidad.id}>
-                    {unidad.nombre}
-                  </option>
-                ))}
-            </select>
+            {loadingUmedidas ? (
+              <Skeleton className="mt-2 h-9 w-full" />
+            ) : (
+              <select
+                className={`h-9 w-full appearance-auto rounded-md border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${errors.idUnidad ? "border-destructive focus-visible:ring-destructive" : ""}`}
+                {...register("idUnidad", {
+                  required: "La unidad es obligatoria",
+                })}
+              >
+                <option value="">Selecciona unidad</option>
+                {UmedidasResponse &&
+                  UmedidasResponse.map((unidad) => (
+                    <option key={unidad.id} value={unidad.id}>
+                      {unidad.nombre}
+                    </option>
+                  ))}
+              </select>
+            )}
             {errors.idUnidad && (
               <div className="text-sm text-destructive">
                 {errors.idUnidad.message}
@@ -185,25 +190,28 @@ export function FormEditarSolicitud({ dataSolicitud, onClose }) {
             <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
               <Tag size={18} /> Categoría
             </label>
-            <select
-              className={`h-9 w-full appearance-auto rounded-md border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${
-                errors.idCategoria
-                  ? "border-destructive focus-visible:ring-destructive"
-                  : ""
-              }`}
-              {...register("idCategoria", {
-                required: "La categoría es obligatoria",
-              })}
-              disabled={loadingCategorias}
-            >
-              <option value="">Selecciona categoría</option>
-              {categorias &&
-                categorias.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.nombre}
-                  </option>
-                ))}
-            </select>
+            {loadingCategorias ? (
+              <Skeleton className="mt-2 h-9 w-full" />
+            ) : (
+              <select
+                className={`h-9 w-full appearance-auto rounded-md border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${
+                  errors.idCategoria
+                    ? "border-destructive focus-visible:ring-destructive"
+                    : ""
+                }`}
+                {...register("idCategoria", {
+                  required: "La categoría es obligatoria",
+                })}
+              >
+                <option value="">Selecciona categoría</option>
+                {categorias &&
+                  categorias.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.nombre}
+                    </option>
+                  ))}
+              </select>
+            )}
             {errors.idCategoria && (
               <div className="text-sm text-destructive">
                 {errors.idCategoria.message}
@@ -362,19 +370,24 @@ export function FormEditarSolicitud({ dataSolicitud, onClose }) {
             <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
               <Tag size={18} /> Área
             </label>
-            <select
-              className={`h-9 w-full appearance-auto rounded-md border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${errors.idArea ? "border-destructive focus-visible:ring-destructive" : ""}`}
-              {...register("idArea", { required: "El área es obligatoria" })}
-              disabled={loadingAreas}
-            >
-              <option value="">Selecciona área</option>
-              {areas &&
-                areas.map((area) => (
-                  <option key={area.id} value={area.id}>
-                    {area.nombre}
-                  </option>
-                ))}
-            </select>
+            {loadingAreas ? (
+              <Skeleton className="mt-2 h-9 w-full" />
+            ) : (
+              <select
+                className={`h-9 w-full appearance-auto rounded-md border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${errors.idArea ? "border-destructive focus-visible:ring-destructive" : ""}`}
+                {...register("idArea", {
+                  required: "El área es obligatoria",
+                })}
+              >
+                <option value="">Selecciona área</option>
+                {areas &&
+                  areas.map((area) => (
+                    <option key={area.id} value={area.id}>
+                      {area.nombre}
+                    </option>
+                  ))}
+              </select>
+            )}
             {errors.idArea && (
               <div className="text-sm text-destructive">
                 {errors.idArea.message}

@@ -13,6 +13,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getVentas } from "../service/ObtenerVentasDetalle"; // Asegúrate que la ruta sea correcta
 import { Store } from "lucide-react";
 import { formatMoneda, getMoneda } from "../utils/currency";
+import { Skeleton } from "../components/ui/skeleton";
 
 // Registrar módulos necesarios para ChartJS
 ChartJS.register(
@@ -178,8 +179,18 @@ const GraficoBarVentas = () => {
     },
   };
 
-  if (isLoading)
-    return <p className="text-muted-foreground p-3">Cargando gráfico de ventas...</p>;
+  if (isLoading) {
+    return (
+      <div aria-busy="true" className="space-y-4 p-3">
+        <span className="sr-only" role="status">
+          Cargando gráfico de ventas...
+        </span>
+        <Skeleton className="h-5 w-2/5" />
+        <Skeleton className="h-4 w-3/5" />
+        <Skeleton className="mt-4 h-56 w-full" />
+      </div>
+    );
+  }
   if (isError) return <p className="text-destructive p-3">Error al cargar datos.</p>;
 
   return (
@@ -199,13 +210,10 @@ const GraficoBarVentas = () => {
 
         {/* Títulos */}
         <div className="flex flex-col grow">
-          <span
-            className="font-bold"
-            style={{ color: "var(--text-main)", fontSize: "1.1rem" }}
-          >
+          <h3 className="text-base font-semibold tracking-tight text-foreground">
             Ventas por mes ({currentYear})
-          </span>
-          <span style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>
+          </h3>
+          <span className="text-sm text-muted-foreground">
             Ventas totales agrupadas por mes del año actual.
           </span>
         </div>

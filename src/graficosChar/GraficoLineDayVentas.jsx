@@ -1,8 +1,8 @@
 import React, { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getVentas } from "../service/ObtenerVentasDetalle";
-import { Cargando } from "../components/componentesReutilizables/Cargando";
 import { Clock, ClockArrowUp } from "lucide-react";
+import { Skeleton } from "../components/ui/skeleton";
 
 const GraficoLineaDayVentas = () => {
   const {
@@ -51,7 +51,23 @@ const GraficoLineaDayVentas = () => {
     };
   }, [listVentas]);
 
-  if (isLoading) return <Cargando />;
+  if (isLoading) {
+    return (
+      <div aria-busy="true" className="space-y-3">
+        <span className="sr-only" role="status">
+          Cargando ventas por hora...
+        </span>
+        <Skeleton className="h-5 w-2/3" />
+        <Skeleton className="h-4 w-1/2" />
+        {[0, 1, 2, 3, 4].map((item) => (
+          <div key={item} className="flex items-center gap-3">
+            <Skeleton className="h-3 w-12" />
+            <Skeleton className="h-3 flex-1" />
+          </div>
+        ))}
+      </div>
+    );
+  }
   if (isError) return <p className="text-destructive p-3">Error al cargar datos</p>;
 
   // Solo mostrar de 12:00 a 21:00 (Rango de operaciones del restaurante)
@@ -74,13 +90,10 @@ const GraficoLineaDayVentas = () => {
         </span>
 
         <div className="flex flex-col grow">
-          <span
-            className="font-bold"
-            style={{ color: "var(--text-main)", fontSize: "1.1rem" }}
-          >
+          <h3 className="text-base font-semibold tracking-tight text-foreground">
             Ventas por Hora
-          </span>
-          <span style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>
+          </h3>
+          <span className="text-sm text-muted-foreground">
             Actividad por horas del día
           </span>
         </div>

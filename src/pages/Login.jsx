@@ -57,8 +57,8 @@ export const Login = () => {
   const onSubmitLogin = async (data) => {
     setLoading(true);
     try {
-      // const response = await axios.post("http://erp-api.test/api/login", {
-      const response = await axios.post("http://127.0.0.1:8000/api/login", {
+      const response = await axios.post("http://erp-api.test/api/login", {
+      // const response = await axios.post("http://127.0.0.1:8000/api/login", {
         email: data.email,
         password: data.password,
       });
@@ -253,10 +253,18 @@ export const Login = () => {
                 <Button
                   type="submit"
                   disabled={loading}
+                  aria-busy={loading}
                   className="w-full bg-black text-white hover:bg-zinc-800 h-9"
                   variant="default"
                 >
-                  {loading ? <Cargando textColor="white" /> : "Iniciar sesión"}
+                  {loading ? (
+                    <>
+                      <Cargando textColor="white" />
+                      Iniciando sesión...
+                    </>
+                  ) : (
+                    "Iniciar sesión"
+                  )}
                 </Button>
               </form>
             ) : (

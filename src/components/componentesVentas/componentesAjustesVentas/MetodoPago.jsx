@@ -57,7 +57,11 @@ const MetodoPago = ({ metodos, onToggle }) => {
       <Card className="">
         <CardContent className="">
           <div className="flex justify-between items-center">
-            <CardTitle asChild><h6 className="mb-0 font-bold">Métodos de Pago</h6></CardTitle>
+            <CardTitle asChild>
+              <h2 className="mb-0 text-base font-semibold">
+                Métodos de pago
+              </h2>
+            </CardTitle>
             <Button
               type="button"
               className="btn-principal btn-icon inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 h-8 px-3 text-xs"
@@ -74,7 +78,7 @@ const MetodoPago = ({ metodos, onToggle }) => {
                 className="flex items-center justify-between mb-3 py-2 px-2 rounded"
               >
                 <div>
-                  <h6 className="mb-1">{metodo.nombre}</h6>
+                  <h3 className="mb-1 text-sm font-medium">{metodo.nombre}</h3>
                   <small className="text-muted-foreground">Nº {metodo.id}</small>
                 </div>
                 <div className="flex gap-2">

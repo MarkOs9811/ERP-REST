@@ -2,8 +2,6 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { InventarioList } from "../../components/componenteInventario/InventarioList";
 import { GetInventario } from "../../service/GetInventario";
-import { Cargando } from "../../components/componentesReutilizables/Cargando";
-
 import {
   FileText,
   Plus,
@@ -88,9 +86,9 @@ export function Inventario() {
           <CardHeader className="flex flex-col items-stretch gap-4 border-b border-border/70 px-5 py-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <div className="flex items-center">
               <CardTitle asChild>
-                <h4 className="mb-0 text-base font-semibold tracking-tight text-foreground">
-                  Panel de Inventario
-                </h4>
+                <h1 className="mb-0 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                  Inventario
+                </h1>
               </CardTitle>
               <span className="ml-2 inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
                 Productos
@@ -155,7 +153,12 @@ function MetricCard({
 }) {
   return (
     <div className="col-span-full md:col-span-3 lg:col-span-3">
-      <CondicionCarga isLoading={loading} isError={error} mode="single-card">
+      <CondicionCarga
+        isLoading={loading}
+        isError={error}
+        loadingType="skeleton"
+        mode="single-card"
+      >
         <Card className="p-4 flex-row sm:h-full items-center gap-3 rounded-2xl border border-border/70 bg-card shadow-sm ring-0">
           {/* Ícono a la izquierda (Ocupa la columna 1) */}
           <div className=" flex items-center justify-center">

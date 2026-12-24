@@ -143,7 +143,7 @@ export function FormularioMesa({ onClose, isEdit, dataEdit = null }) {
           className="btn-cerrar-modal"
           onClick={onClose}
           title="Cerrar formulario"
-          variant="default"
+          variant="outline"
         >
           Cancelar
         </Button>

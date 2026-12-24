@@ -1,7 +1,6 @@
 import { CajasList } from "../../components/componentesModuloVentas/CajasList";
 import { useState } from "react";
 
-import { ContenedorPrincipal } from "../../components/componentesReutilizables/ContenedorPrincipal";
 import ModalRight from "../../components/componentesReutilizables/ModalRight";
 
 import axiosInstance from "../../api/AxiosInstance";
@@ -97,13 +96,16 @@ export function Cajas() {
         <CondicionCarga
           isLoading={isLoading}
           isError={isError}
+          loadingType="skeleton"
           mode="single-card"
         >
           <Card className="">
             <CardHeader className="border-b-0 flex flex-col md:flex-row justify-between items-center gap-2">
               <div className="flex items-center">
                 <CardTitle asChild>
-                  <h4 className="mb-0">Panel de Cajas</h4>
+                  <h1 className="mb-0 text-2xl font-semibold tracking-tight sm:text-3xl">
+                    Panel de cajas
+                  </h1>
                 </CardTitle>
                 <span className="badge-header ms-2">Registro</span>
               </div>
@@ -130,13 +132,16 @@ export function Cajas() {
         <CondicionCarga
           isLoading={isLoading}
           isError={isError}
+          loadingType="skeleton"
           mode="single-card"
         >
           <Card className="rounded-2xl border border-border/70 bg-card shadow-sm ring-0 overflow-hidden">
             <CardHeader className="flex flex-col items-stretch gap-4 border-b border-border/70 px-5 py-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
               <div className="flex items-center">
                 <CardTitle asChild>
-                  <h4 className="mb-0 text-base font-semibold tracking-tight text-foreground">Registros Caja</h4>
+                  <h2 className="mb-0 text-base font-semibold tracking-tight text-foreground sm:text-lg">
+                    Registros de caja
+                  </h2>
                 </CardTitle>
                 <span className="ml-2 inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">Historial</span>
               </div>

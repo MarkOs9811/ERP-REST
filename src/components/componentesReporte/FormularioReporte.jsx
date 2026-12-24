@@ -41,7 +41,7 @@ export default function FormularioReporte({
     <div className="lg:col-span-4 col-span-full">
       <Card className="border h-full p-0 py-2">
         <CardHeader className="py-2 px-3 border-b">
-          <p className="h6 mb-0">{titulo}</p>
+          <h2 className="mb-0 text-sm font-semibold tracking-tight">{titulo}</h2>
         </CardHeader>
 
         {/* Ya no usamos onSubmit en la etiqueta <form> */}

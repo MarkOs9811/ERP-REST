@@ -5,7 +5,7 @@ import axiosInstance from "../../api/AxiosInstance";
 import ToastAlert from "../../components/componenteToast/ToastAlert";
 import { EstadoIntegraciones } from "../../hooks/EstadoIntegraciones";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-
+import { Skeleton } from "../../components/ui/skeleton";
 
 export function ReportesVentas() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -89,13 +89,48 @@ export function ReportesVentas() {
     }
   };
 
-  if (isLoading) return <p>Cargando estado...</p>;
-  if (isError) return <p>Error: {error.message}</p>;
+  if (isLoading) {
+    return (
+      <Card aria-busy="true">
+        <span className="sr-only" role="status">
+          Cargando configuración de reportes...
+        </span>
+        <CardHeader className="border-b">
+          <Skeleton className="h-6 w-40" />
+        </CardHeader>
+        <CardContent className="grid gap-3 p-4 sm:grid-cols-2">
+          {[0, 1, 2, 3].map((item) => (
+            <div key={item} className="space-y-4 rounded-xl border p-4">
+              <Skeleton className="h-5 w-1/2" />
+              <Skeleton className="h-4 w-3/4" />
+              <Skeleton className="h-9 w-full" />
+              <div className="flex gap-2">
+                <Skeleton className="h-9 flex-1" />
+                <Skeleton className="h-9 flex-1" />
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    );
+  }
+  if (isError) {
+    return (
+      <div
+        role="alert"
+        className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
+      >
+        No se pudo cargar la configuración de reportes: {error.message}
+      </div>
+    );
+  }
 
   return (
     <Card className="">
       <CardHeader className="m-0 border-0">
-        <h4 className="">Reportes</h4>
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          Reportes
+        </h1>
       </CardHeader>
       <CardContent className="grid grid-cols-12 gap-3 mb-4">
         <FormularioReporte

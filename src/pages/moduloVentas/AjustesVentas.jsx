@@ -1,13 +1,10 @@
-import { useState } from "react";
-
 import MetodoPago from "../../components/componentesVentas/componentesAjustesVentas/MetodoPago";
-import { ContenedorPrincipal } from "../../components/componentesReutilizables/ContenedorPrincipal";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { GetMetodosPago } from "../../service/accionesVentas/GetMetodosPago";
 import axiosInstance from "../../api/AxiosInstance";
 import ToastAlert from "../../components/componenteToast/ToastAlert";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-
+import { Skeleton } from "../../components/ui/skeleton";
 
 export default function AjustesVentas() {
   const queryClient = useQueryClient();
@@ -45,11 +42,39 @@ export default function AjustesVentas() {
       <div className="col-span-full">
         <Card className="">
           <CardHeader className="border-0">
-            <h4>Ajustes de venta</h4>
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+              Ajustes de venta
+            </h1>
           </CardHeader>
           <CardContent className="">
-            {isLoading && <p>Cargando métodos de pago...</p>}
-            {isError && <p>Error al cargar métodos de pago.</p>}
+            {isLoading && (
+              <div aria-busy="true" className="space-y-3">
+                <span className="sr-only" role="status">
+                  Cargando métodos de pago...
+                </span>
+                {[0, 1, 2, 3].map((item) => (
+                  <div
+                    key={item}
+                    className="flex items-center justify-between gap-4 rounded-lg border p-4"
+                  >
+                    <div className="flex-1 space-y-2">
+                      <Skeleton className="h-4 w-1/3" />
+                      <Skeleton className="h-3 w-16" />
+                    </div>
+                    <Skeleton className="size-8" />
+                    <Skeleton className="size-4" />
+                  </div>
+                ))}
+              </div>
+            )}
+            {isError && (
+              <p
+                role="alert"
+                className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+              >
+                Error al cargar métodos de pago.
+              </p>
+            )}
             {!isLoading && !isError && (
               <MetodoPago
                 metodos={metodosPago}

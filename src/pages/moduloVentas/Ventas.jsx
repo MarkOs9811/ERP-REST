@@ -64,22 +64,10 @@ const KpiCard = ({
 
       {/* Textos */}
       <div>
-        <span
-          className="text-muted-foreground font-bold block mb-1"
-          style={{ fontSize: "0.85rem" }}
-        >
+        <span className="mb-1 block text-sm font-medium text-muted-foreground">
           {titulo}
         </span>
-        <h3
-          className="font-bold mb-0"
-          style={{
-            fontSize: "1.3rem",
-            color:
-              colorClass === "emerald" || colorClass === "strawberry"
-                ? `var(--fw-${colorClass})`
-                : "var(--text-main)",
-          }}
-        >
+        <h3 className="mb-0 text-xl font-semibold tracking-tight sm:text-2xl">
           {formatMoneda(monto)}
         </h3>
       </div>
@@ -165,16 +153,29 @@ export function Ventas() {
   // --- C. RENDERIZADO DE LA INTERFAZ ---
   return (
     <div className="grid grid-cols-12 gap-4">
+      <div className="col-span-full">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          Resumen de ventas
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Indicadores y tendencias de ventas.
+        </p>
+      </div>
       {/* ================= FILA 1: KPIs PRINCIPALES (General) ================= */}
       <div className="col-span-full">
         <div className="grid grid-cols-12 gap-3">
           {/* Ventas Hoy */}
           <div className="col-span-12 md:col-span-6 lg:col-span-3">
-            <CondicionCarga isLoading={isLoading} isError={isError}>
+            <CondicionCarga
+              isLoading={isLoading}
+              isError={isError}
+              loadingType="skeleton"
+              mode="single-card"
+            >
               <Card className="py-2 h-full">
                 <CardContent className="flex flex-col justify-center">
                   <div className="flex justify-between items-start mb-2">
-                    <p className="font-bold m-0">Ventas Hoy</p>
+                    <p className="m-0 text-sm font-semibold">Ventas Hoy</p>
                     <Button
                       type="button"
                       className="gap-2 px-3"
@@ -194,8 +195,7 @@ export function Ventas() {
                     </Button>
                   </div>
                   <p
-                    className="totalVentasTitulo mb-0"
-                    style={{ fontSize: "2rem" }}
+                    className="mb-0 text-2xl font-semibold tracking-tight sm:text-3xl"
                   >
                     {formatMoneda(metricas.hoy)}
                   </p>
@@ -209,6 +209,7 @@ export function Ventas() {
             <CondicionCarga
               isLoading={isLoading}
               isError={isError}
+              loadingType="skeleton"
               mode="single-card"
             >
               <KpiCard
@@ -227,6 +228,7 @@ export function Ventas() {
             <CondicionCarga
               isLoading={isLoading}
               isError={isError}
+              loadingType="skeleton"
               mode="single-card"
             >
               <KpiCard
@@ -245,6 +247,7 @@ export function Ventas() {
             <CondicionCarga
               isLoading={isLoading}
               isError={isError}
+              loadingType="skeleton"
               mode="single-card"
             >
               <KpiCard
@@ -266,7 +269,12 @@ export function Ventas() {
 
       {/* ================= FILA 2: PROTAGONISTAS ================= */}
       <div className="col-span-12 lg:col-span-8">
-        <CondicionCarga isLoading={isLoading} isError={isError}>
+        <CondicionCarga
+          isLoading={isLoading}
+          isError={isError}
+          loadingType="skeleton"
+          mode="chart"
+        >
           <Card className="p-4 h-full">
             <GraficoBarVentas />
           </Card>
@@ -274,14 +282,24 @@ export function Ventas() {
       </div>
 
       <div className="col-span-12 lg:col-span-4">
-        <CondicionCarga isLoading={isLoading} isError={isError}>
+        <CondicionCarga
+          isLoading={isLoading}
+          isError={isError}
+          loadingType="skeleton"
+          mode="chart"
+        >
           <PlatoMasVendido />
         </CondicionCarga>
       </div>
 
       {/* ================= FILA 3: ANÁLISIS DETALLADO ================= */}
       <div className="col-span-12 lg:col-span-6">
-        <CondicionCarga isLoading={isLoading} isError={isError}>
+        <CondicionCarga
+          isLoading={isLoading}
+          isError={isError}
+          loadingType="skeleton"
+          mode="chart"
+        >
           <Card className="p-4 h-full m-0">
             <GraficoLineaEjemplo />
           </Card>
@@ -289,7 +307,12 @@ export function Ventas() {
       </div>
 
       <div className="col-span-12 lg:col-span-3">
-        <CondicionCarga isLoading={isLoading} isError={isError}>
+        <CondicionCarga
+          isLoading={isLoading}
+          isError={isError}
+          loadingType="skeleton"
+          mode="chart"
+        >
           <Card className="p-4 h-full m-0">
             <GraficoLineaDayVentas />
           </Card>
@@ -297,7 +320,12 @@ export function Ventas() {
       </div>
 
       <div className="col-span-12 lg:col-span-3">
-        <CondicionCarga isLoading={isLoading} isError={isError}>
+        <CondicionCarga
+          isLoading={isLoading}
+          isError={isError}
+          loadingType="skeleton"
+          mode="chart"
+        >
           <Card className="h-full p-4">
             <GraficoMetodoPago />
           </Card>

@@ -4,7 +4,6 @@ import { getVentas } from "../../service/ObtenerVentasDetalle";
 import {
   CalendarRange,
   FileText,
-  LoaderCircle,
   Search,
   ShoppingBag,
   WalletCards,
@@ -16,6 +15,7 @@ import { formatMoneda } from "../../utils/currency";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "../../components/ui/skeleton";
 
 export function DetallesVentas() {
   const [search, setSearch] = useState("");
@@ -75,12 +75,39 @@ export function DetallesVentas() {
 
   if (isLoading) {
     return (
-      <div
-        role="status"
-        className="flex min-h-48 w-full flex-col items-center justify-center gap-3 text-sm text-muted-foreground"
-      >
-        <LoaderCircle className="size-6 animate-spin" />
-        Cargando ventas...
+      <div aria-busy="true" className="w-full min-w-0 space-y-4">
+        <span className="sr-only" role="status">
+          Cargando ventas...
+        </span>
+        <Card className="overflow-hidden rounded-2xl border-border/70 py-0 shadow-sm">
+          <CardHeader className="flex flex-col gap-4 border-b px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <Skeleton className="h-6 w-40" />
+            <div className="grid w-full grid-cols-1 gap-2 sm:w-auto sm:grid-cols-4">
+              <Skeleton className="h-9 w-full sm:w-36" />
+              <Skeleton className="h-9 w-full sm:w-40" />
+              <Skeleton className="h-9 w-full sm:w-64" />
+              <Skeleton className="h-9 w-full sm:w-24" />
+            </div>
+          </CardHeader>
+          <div className="grid grid-cols-1 gap-3 border-b bg-muted/20 p-4 sm:grid-cols-3">
+            {[0, 1, 2].map((item) => (
+              <div key={item} className="flex items-center justify-between rounded-xl border bg-card p-4">
+                <Skeleton className="h-5 w-28" />
+                <Skeleton className="h-7 w-24" />
+              </div>
+            ))}
+          </div>
+          <CardContent className="space-y-3 p-4">
+            {[0, 1, 2, 3, 4].map((item) => (
+              <div key={item} className="flex items-center gap-4">
+                <Skeleton className="h-4 w-10" />
+                <Skeleton className="h-4 flex-1" />
+                <Skeleton className="h-4 w-20" />
+                <Skeleton className="h-4 w-24" />
+              </div>
+            ))}
+          </CardContent>
+        </Card>
       </div>
     );
   }
@@ -104,7 +131,7 @@ export function DetallesVentas() {
             <CardHeader className="flex flex-col items-stretch gap-4 border-b border-border/70 px-4 py-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-5">
               <div className="flex min-w-0 items-center">
                 <CardTitle asChild>
-                  <h1 className="mb-0 text-base font-semibold tracking-tight text-foreground">
+                  <h1 className="mb-0 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                     Panel de Ventas
                   </h1>
                 </CardTitle>
@@ -176,30 +203,30 @@ export function DetallesVentas() {
               </div>
             </CardHeader>
             <div className="grid grid-cols-1 gap-3 border-b border-border/60 bg-muted/20 p-4 sm:grid-cols-3">
-              <div className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-emerald-500/15 bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-card p-4 shadow-sm shadow-emerald-500/5">
+              <div className="flex min-w-0 items-center justify-between gap-3 rounded-xl border   from-emerald-500/10 via-teal-500/5 to-card p-4 shadow-sm shadow-emerald-500/5">
                 <span className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                  <WalletCards className="size-4 text-emerald-600 dark:text-emerald-400" />
-                  Recaudación
+                  <WalletCards className="size-6 shrink-0 text-emerald-600 dark:text-emerald-400 sm:size-7" />
+                  <span className="text-sm font-medium text-foreground sm:text-base">Recaudación</span>
                 </span>
-                <strong className="truncate text-base font-semibold text-foreground">
+                <strong className="truncate text-lg font-semibold tabular-nums text-foreground sm:text-xl">
                   {formatMoneda(metricas.total)}
                 </strong>
               </div>
-              <div className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-indigo-500/15 bg-gradient-to-br from-indigo-500/10 via-violet-500/5 to-card p-4 shadow-sm shadow-indigo-500/5">
+              <div className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-indigo-500/15  from-indigo-500/10 via-violet-500/5 to-card p-4 shadow-sm shadow-indigo-500/5">
                 <span className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                  <ShoppingBag className="size-4 text-indigo-600 dark:text-indigo-400" />
-                  Ventas
+                  <ShoppingBag className="size-6 shrink-0 text-indigo-600 dark:text-indigo-400 sm:size-7" />
+                  <span className="text-sm font-medium text-foreground sm:text-base">Ventas</span>
                 </span>
-                <strong className="text-base font-semibold text-foreground">
+                <strong className="text-lg font-semibold tabular-nums text-foreground sm:text-xl">
                   {metricas.cantidad}
                 </strong>
               </div>
-              <div className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-amber-500/15 bg-gradient-to-br from-amber-500/10 via-orange-500/5 to-card p-4 shadow-sm shadow-amber-500/5">
+              <div className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-amber-500/15  from-amber-500/10 via-orange-500/5 to-card p-4 shadow-sm shadow-amber-500/5">
                 <span className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                  <CalendarRange className="size-4 text-amber-600 dark:text-amber-400" />
-                  Ticket promedio
+                  <CalendarRange className="size-6 shrink-0 text-amber-600 dark:text-amber-400 sm:size-7" />
+                  <span className="text-sm font-medium text-foreground sm:text-base">Ticket promedio</span>
                 </span>
-                <strong className="truncate text-base font-semibold text-foreground">
+                <strong className="truncate text-lg font-semibold tabular-nums text-foreground sm:text-xl">
                   {formatMoneda(metricas.promedio)}
                 </strong>
               </div>

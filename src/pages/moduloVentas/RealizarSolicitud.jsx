@@ -1,18 +1,22 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
+import { LoaderCircle } from "lucide-react";
 
 import ToastAlert from "../../components/componenteToast/ToastAlert";
 import axiosInstance from "../../api/AxiosInstance";
 import { handlePrecioInput, validatePrecio } from "../../hooks/InputHandlers";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Skeleton } from "../../components/ui/skeleton";
 
 export function RealizarSolicitud() {
   const navigate = useNavigate();
   const [areas, setAreas] = useState([]);
   const [unidades, setUnidades] = useState([]);
   const [categorias, setCategorias] = useState([]);
+  const [loadingCatalogos, setLoadingCatalogos] = useState(true);
+  const [catalogosError, setCatalogosError] = useState(false);
 
   const fetchCategorias = async () => {
     try {
@@ -20,9 +24,11 @@ export function RealizarSolicitud() {
       if (response.data.success) {
         setCategorias(response.data.data);
       } else {
+        setCatalogosError(true);
         console.log("Error al obtener las categorias:", response.data.message);
       }
     } catch (error) {
+      setCatalogosError(true);
       console.log("Error al ejecutar fetchCategorias:", error);
     }
   };
@@ -32,12 +38,14 @@ export function RealizarSolicitud() {
       if (response.data.success) {
         setUnidades(response.data.data);
       } else {
+        setCatalogosError(true);
         console.log(
           "Error al obtener las unidadMedida:",
           response.data.message,
         );
       }
     } catch (error) {
+      setCatalogosError(true);
       console.log("Error al ejecutar fetchunidadMedida:", error);
     }
   };
@@ -48,23 +56,25 @@ export function RealizarSolicitud() {
       if (response.data.success) {
         setAreas(response.data.data);
       } else {
+        setCatalogosError(true);
         console.log("Error al obtener las areas:", response.data.message);
       }
     } catch (error) {
+      setCatalogosError(true);
       console.log("Error al ejecutar fetchareas:", error);
     }
   };
 
   useEffect(() => {
-    fetchCategorias();
-    fetchUnidades();
-    fetchArea();
+    Promise.all([fetchCategorias(), fetchUnidades(), fetchArea()]).finally(
+      () => setLoadingCatalogos(false),
+    );
   }, []);
 
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm();
 
   const onSubmit = async (data) => {
@@ -91,14 +101,22 @@ export function RealizarSolicitud() {
         onSubmit={handleSubmit(onSubmit)}
         id="form-solicitud"
         className="flex-col p-3"
+        aria-busy={loadingCatalogos}
       >
+        {loadingCatalogos && (
+          <span className="sr-only" role="status">
+            Cargando opciones del formulario...
+          </span>
+        )}
         <Card className="flex align-content-center mb-3">
           <div className="flex p-3">
             <div>
-              <h5>Solicitud de productos</h5>
-              <small>
+              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+                Solicitud de productos
+              </h1>
+              <p className="mt-1 text-sm text-muted-foreground">
                 Solicita un producto a almacen para ponerlo en venta
-              </small>
+              </p>
             </div>
             <div className="ms-auto">
               <Button
@@ -112,11 +130,21 @@ export function RealizarSolicitud() {
           </div>
         </Card>
         <CardContent className="mx-auto w-full max-w-7xl px-4">
+          {catalogosError && (
+            <p
+              role="alert"
+              className="mb-3 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+            >
+              No se pudieron cargar todas las opciones del formulario.
+            </p>
+          )}
           {/* Información del Solicitante */}
           <Card className="mb-3 border">
             <CardHeader className="border-0">
               <div>
-                <p className="h5">Información del Solicitante</p>
+                <h2 className="text-base font-semibold">
+                  Información del solicitante
+                </h2>
               </div>
             </CardHeader>
             <CardContent className="">
@@ -157,21 +185,25 @@ export function RealizarSolicitud() {
                     >
                       Departamento/Área
                     </label>
-                    <select
-                      id="area"
-                      className={`h-9 w-full appearance-auto rounded-md border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${errors.area ? "border-destructive focus-visible:ring-destructive" : ""}`}
-                      {...register("area", {
-                        required: "Seleccione un área",
-                      })}
-                    >
-                      <option value="">Seleccione...</option>
-                      {areas &&
-                        areas.map((area) => (
-                          <option key={area.id} value={area.id}>
-                            {area.nombre}
-                          </option>
-                        ))}
-                    </select>
+                    {loadingCatalogos ? (
+                      <Skeleton className="mt-2 h-9 w-full" />
+                    ) : (
+                      <select
+                        id="area"
+                        className={`h-9 w-full appearance-auto rounded-md border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${errors.area ? "border-destructive focus-visible:ring-destructive" : ""}`}
+                        {...register("area", {
+                          required: "Seleccione un área",
+                        })}
+                      >
+                        <option value="">Seleccione...</option>
+                        {areas &&
+                          areas.map((area) => (
+                            <option key={area.id} value={area.id}>
+                              {area.nombre}
+                            </option>
+                          ))}
+                      </select>
+                    )}
                     {errors.area && (
                       <div className="text-sm text-destructive block">
                         {errors.area.message}
@@ -253,7 +285,9 @@ export function RealizarSolicitud() {
           {/* Detalles del Producto/Activo Solicitado */}
           <Card className="mb-3 border">
             <CardHeader className="border-0">
-              <p className="h5">Detalles del Producto/Activo Solicitado</p>
+              <h2 className="text-base font-semibold">
+                Detalles del producto o activo solicitado
+              </h2>
             </CardHeader>
             <CardContent className="">
               <div className="grid grid-cols-12 gap-3">
@@ -379,24 +413,28 @@ export function RealizarSolicitud() {
                     >
                       Unidad de Medida
                     </label>
-                    <select
-                      id="unidad_medida"
-                      className={`h-9 w-full appearance-auto rounded-md border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${
-                        errors.unidad_medida
-                          ? "border-destructive focus-visible:ring-destructive"
-                          : ""
-                      }`}
-                      {...register("unidad_medida", {
-                        required: "Seleccione una unidad",
-                      })}
-                    >
-                      <option value="">Seleccione...</option>
-                      {unidades.map((unidad) => (
-                        <option key={unidad.id} value={unidad.id}>
-                          {unidad.nombre}
-                        </option>
-                      ))}
-                    </select>
+                    {loadingCatalogos ? (
+                      <Skeleton className="mt-2 h-9 w-full" />
+                    ) : (
+                      <select
+                        id="unidad_medida"
+                        className={`h-9 w-full appearance-auto rounded-md border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${
+                          errors.unidad_medida
+                            ? "border-destructive focus-visible:ring-destructive"
+                            : ""
+                        }`}
+                        {...register("unidad_medida", {
+                          required: "Seleccione una unidad",
+                        })}
+                      >
+                        <option value="">Seleccione...</option>
+                        {unidades.map((unidad) => (
+                          <option key={unidad.id} value={unidad.id}>
+                            {unidad.nombre}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                     {errors.unidad_medida && (
                       <div className="text-sm text-destructive block">
                         {errors.unidad_medida.message}
@@ -412,24 +450,28 @@ export function RealizarSolicitud() {
                     >
                       Categoría
                     </label>
-                    <select
-                      id="categoria"
-                      className={`h-9 w-full appearance-auto rounded-md border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${
-                        errors.categoria
-                          ? "border-destructive focus-visible:ring-destructive"
-                          : ""
-                      }`}
-                      {...register("categoria", {
-                        required: "Seleccione una categoría",
-                      })}
-                    >
-                      <option value="">Seleccione...</option>
-                      {categorias.map((cat) => (
-                        <option key={cat.id} value={cat.id}>
-                          {cat.nombre}
-                        </option>
-                      ))}
-                    </select>
+                    {loadingCatalogos ? (
+                      <Skeleton className="mt-2 h-9 w-full" />
+                    ) : (
+                      <select
+                        id="categoria"
+                        className={`h-9 w-full appearance-auto rounded-md border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${
+                          errors.categoria
+                            ? "border-destructive focus-visible:ring-destructive"
+                            : ""
+                        }`}
+                        {...register("categoria", {
+                          required: "Seleccione una categoría",
+                        })}
+                      >
+                        <option value="">Seleccione...</option>
+                        {categorias.map((cat) => (
+                          <option key={cat.id} value={cat.id}>
+                            {cat.nombre}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                     {errors.categoria && (
                       <div className="text-sm text-destructive block">
                         {errors.categoria.message}
@@ -473,7 +515,7 @@ export function RealizarSolicitud() {
 
           <Card className="mb-3 border">
             <CardHeader className="border-0">
-              <p className="h5">Justificacion</p>
+              <h2 className="text-base font-semibold">Justificación</h2>
             </CardHeader>
             <CardContent className="">
               <div className="col-span-full mb-3">
@@ -562,9 +604,17 @@ export function RealizarSolicitud() {
             <Button
               type="submit"
               className="btn-guardar me-auto"
+              disabled={loadingCatalogos || isSubmitting}
               variant="default"
             >
-              Guardar Solicitud
+              {isSubmitting ? (
+                <>
+                  <LoaderCircle className="size-4 motion-safe:animate-spin" />
+                  Enviando solicitud...
+                </>
+              ) : (
+                "Guardar solicitud"
+              )}
             </Button>
           </Card>
         </CardContent>

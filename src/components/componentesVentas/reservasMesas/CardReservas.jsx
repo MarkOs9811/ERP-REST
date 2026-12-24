@@ -49,10 +49,10 @@ export function CardReservas({
           </Button>
         </div>
 
-        <h6 className="m-0 font-bold flex items-center gap-2 mb-3 pe-5 text-foreground">
+        <h3 className="mb-3 flex items-center gap-2 pe-5 text-sm font-semibold text-foreground">
           <UserRound size={16} className="text-muted-foreground" />
           {reserva.nombre_cliente}
-        </h6>
+        </h3>
 
         <div className="flex flex-wrap gap-2 mb-2">
           <span className="rounded-full text-xs font-semibold transition-colors bg-muted text-foreground flex items-center gap-1 px-2 py-1">
@@ -70,13 +70,7 @@ export function CardReservas({
         </div>
 
         {reserva.nota && (
-          <div
-            className="mt-3 p-2 rounded text-muted-foreground"
-            style={{
-              fontSize: "0.8rem",
-              backgroundColor: "#f1f5f9",
-            }}
-          >
+          <div className="mt-3 rounded bg-muted p-2 text-xs text-muted-foreground">
             <span className="italic">"{reserva.nota}"</span>
           </div>
         )}

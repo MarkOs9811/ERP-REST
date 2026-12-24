@@ -93,7 +93,12 @@ export default function ListReservas({ irAFormulario }) {
         className="overflow-x-hidden reservas-container"
         style={{ backgroundColor: "#f8f9fa" }}
       >
-        <CondicionCarga isLoading={isLoading} isError={isError} mode="list">
+        <CondicionCarga
+          isLoading={isLoading}
+          isError={isError}
+          loadingType="skeleton"
+          mode="list"
+        >
           {reservasFiltradas.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-muted-foreground opacity-50 py-5">
               <Search size={40} className="mb-3" />

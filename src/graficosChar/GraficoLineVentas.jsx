@@ -11,9 +11,9 @@ import {
   Legend,
 } from "chart.js";
 import { getVentas } from "../service/ObtenerVentasDetalle";
-import { Cargando } from "../components/componentesReutilizables/Cargando";
 import { CalendarDays } from "lucide-react";
 import { getMoneda, formatMoneda } from "../utils/currency"; // 🔥 Ambos importados
+import { Skeleton } from "../components/ui/skeleton";
 
 // Registrar módulos necesarios para ChartJS
 ChartJS.register(
@@ -106,7 +106,18 @@ const GraficoBarEjemplo = () => {
     return ventasPorMes;
   }, [ventas]);
 
-  if (isLoading) return <Cargando />;
+  if (isLoading) {
+    return (
+      <div aria-busy="true" className="space-y-4 p-3">
+        <span className="sr-only" role="status">
+          Cargando gráfico de ventas por día...
+        </span>
+        <Skeleton className="h-5 w-2/5" />
+        <Skeleton className="h-4 w-3/5" />
+        <Skeleton className="h-56 w-full" />
+      </div>
+    );
+  }
   if (isError) return <p className="text-destructive p-3">Error al cargar datos.</p>;
   if (!ventasProcesadas)
     return <p className="text-muted-foreground p-3">No hay datos disponibles.</p>;
@@ -211,13 +222,10 @@ const GraficoBarEjemplo = () => {
         </span>
 
         <div className="flex flex-col grow">
-          <span
-            className="font-bold"
-            style={{ color: "var(--text-main)", fontSize: "1.1rem" }}
-          >
+          <h3 className="text-base font-semibold tracking-tight text-foreground">
             Tendencia Mensual
-          </span>
-          <span style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>
+          </h3>
+          <span className="text-sm text-muted-foreground">
             Comparativa diaria: Mes actual vs. Mes anterior
           </span>
         </div>

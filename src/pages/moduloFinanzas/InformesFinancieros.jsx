@@ -1,18 +1,13 @@
-import { GraficoIngresosEgresos } from "../../graficosChar/GraficoIngresosEgresos";
-import { GetInformesFinancieros } from "../../service/serviceFinanzas/GetInformesFinancieros";
 import { useQuery } from "@tanstack/react-query";
-import { GraficoCuentasPorCobrar } from "../../graficosChar/GraficoCuentasPorCobrar";
-
-import { GraficoPagoEmpleados } from "../../graficosChar/GraficoPagoEmpleados";
-import GraficoVentasContado from "../../graficosChar/GraficoVentasContado";
-import GraficoEgresosMensuales from "../../graficosChar/GraficoEgresosMensuales";
 import { CardIngresoEgresos } from "../../components/componentesFinanzas/CardIngresoEgresos";
-
-
-// 🔥 IMPORTAMOS EL HELPER DE MONEDA GLOBAL
-import { formatMoneda } from "../../utils/currency";
 import { Card, CardContent } from "@/components/ui/card";
-
+import { formatMoneda } from "../../utils/currency";
+import { GraficoCuentasPorCobrar } from "../../graficosChar/GraficoCuentasPorCobrar";
+import { GraficoIngresosEgresos } from "../../graficosChar/GraficoIngresosEgresos";
+import { GraficoPagoEmpleados } from "../../graficosChar/GraficoPagoEmpleados";
+import GraficoEgresosMensuales from "../../graficosChar/GraficoEgresosMensuales";
+import GraficoVentasContado from "../../graficosChar/GraficoVentasContado";
+import { GetInformesFinancieros } from "../../service/serviceFinanzas/GetInformesFinancieros";
 
 export function InformesFinancieros() {
   const { data: dataInformes = [] } = useQuery({
@@ -45,79 +40,89 @@ export function InformesFinancieros() {
   );
 
   return (
-    <div className="finanzas-root w-full p-0">
-      <div className="grid grid-cols-12 gap-3">
-        <div className="col-span-full">
+    <section
+      className="w-full space-y-5"
+      aria-labelledby="financial-reports-heading"
+    >
+      <header className="space-y-1">
+        <p className="text-sm font-medium text-muted-foreground">Finanzas</p>
+        <h1
+          id="financial-reports-heading"
+          className="text-2xl font-semibold tracking-tight"
+        >
+          Informes financieros
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Resumen de ingresos, egresos, ventas y cuentas por cobrar.
+        </p>
+      </header>
+
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        <div className="min-w-0 xl:col-span-12">
           <CardIngresoEgresos
             sumaIngresos={sumaIngresos}
             sumaEgresos={sumaEgresos}
           />
         </div>
 
-        <div className="col-span-full lg:col-span-8">
-          <Card className="p-4 h-full finanzas-card">
-            <CardContent className="p-0">
+        <div className="min-w-0 xl:col-span-8">
+          <Card className="h-full min-w-0">
+            <CardContent className="min-w-0 px-4">
               <GraficoIngresosEgresos />
             </CardContent>
           </Card>
         </div>
 
-        <div className="col-span-full lg:col-span-4">
-          <Card className="p-4 h-full finanzas-card">
-            <CardContent className="p-0 flex flex-col justify-center">
+        <div className="min-w-0 xl:col-span-4">
+          <Card className="h-full min-w-0">
+            <CardContent className="flex min-w-0 flex-col gap-4 px-4">
               <GraficoCuentasPorCobrar />
-              <div className="grid grid-cols-12 gap-3 justify-center items-center m-0 w-full finanzas-kpi-mini-grid">
-                <div className="col-span-6 flex justify-center items-center">
-                  <Card className="border w-full finanzas-mini-card finanzas-mini-card-pagado">
-                    <CardContent className="flex flex-col justify-center items-center">
-                      <small>Deudas Cobradas</small>
-                      <p className="text-center mb-0 h4">
-                        {/*  USO DEL HELPER */}
-                        {formatMoneda(montoPagado)}
-                      </p>
-                    </CardContent>
-                  </Card>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="min-w-0 rounded-lg border bg-muted/30 p-3">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Deudas cobradas
+                  </p>
+                  <p className="mt-1 break-words text-base font-semibold tabular-nums sm:text-lg">
+                    {formatMoneda(montoPagado)}
+                  </p>
                 </div>
-                <div className="col-span-6 flex justify-center items-center">
-                  <Card className="border w-full finanzas-mini-card finanzas-mini-card-restante">
-                    <CardContent className="flex flex-col justify-center items-center">
-                      <small>Saldo Pendiente</small>
-                      <p className="text-center mb-0 h4">
-                        {/*  USO DEL HELPER */}
-                        {formatMoneda(montoRestante)}
-                      </p>
-                    </CardContent>
-                  </Card>
+                <div className="min-w-0 rounded-lg border bg-muted/30 p-3">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Saldo pendiente
+                  </p>
+                  <p className="mt-1 break-words text-base font-semibold tabular-nums sm:text-lg">
+                    {formatMoneda(montoRestante)}
+                  </p>
                 </div>
               </div>
             </CardContent>
           </Card>
         </div>
 
-        <div className="col-span-full lg:col-span-6">
-          <Card className="p-4 h-full finanzas-card">
-            <CardContent className="p-0">
+        <div className="min-w-0 xl:col-span-6">
+          <Card className="h-full min-w-0">
+            <CardContent className="min-w-0 px-4">
               <GraficoVentasContado />
             </CardContent>
           </Card>
         </div>
 
-        <div className="col-span-full lg:col-span-3">
-          <Card className="p-4 h-full finanzas-card">
-            <CardContent className="p-0">
+        <div className="min-w-0 xl:col-span-3">
+          <Card className="h-full min-w-0">
+            <CardContent className="min-w-0 px-4">
               <GraficoPagoEmpleados />
             </CardContent>
           </Card>
         </div>
 
-        <div className="col-span-full lg:col-span-3">
-          <Card className="p-4 h-full finanzas-card">
-            <CardContent className="p-0">
+        <div className="min-w-0 xl:col-span-3">
+          <Card className="h-full min-w-0">
+            <CardContent className="min-w-0 px-4">
               <GraficoEgresosMensuales />
             </CardContent>
           </Card>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

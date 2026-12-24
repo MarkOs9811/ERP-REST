@@ -1,7 +1,5 @@
 import { useMemo, useState } from "react";
 import { GetMisSolicitudes } from "../../service/GetMisSolicitudes";
-import { Cargando } from "../componentesReutilizables/Cargando";
-
 import { TablasGenerales } from "../componentesReutilizables/TablasGenerales";
 import { CheckCheck } from "lucide-react";
 import ModalAlertQuestion from "../componenteToast/ModalAlertQuestion";
@@ -16,6 +14,7 @@ import { FormEditarSolicitud } from "./FormEditarSolicitud";
 import { useQuery } from "@tanstack/react-query";
 import { BadgeComponent } from "../componentesReutilizables/BadgeComponent";
 import { Button } from "../ui/button";
+import { Skeleton } from "../ui/skeleton";
 
 export function SolicitudesList({ search }) {
   const [alertEliminar, setAlertEliminar] = useState(false);
@@ -76,13 +75,33 @@ export function SolicitudesList({ search }) {
   };
 
   if (isLoading) {
-    return <Cargando />;
+    return (
+      <div aria-busy="true" className="space-y-3 p-4">
+        <span className="sr-only" role="status">
+          Cargando solicitudes...
+        </span>
+        <div className="flex gap-3 border-b pb-3">
+          {[0, 1, 2, 3, 4].map((item) => (
+            <Skeleton key={item} className="h-4 flex-1" />
+          ))}
+        </div>
+        {[0, 1, 2, 3, 4, 5].map((item) => (
+          <div key={item} className="flex items-center gap-3 py-2">
+            {[0, 1, 2, 3, 4].map((cell) => (
+              <Skeleton key={cell} className="h-4 flex-1" />
+            ))}
+          </div>
+        ))}
+      </div>
+    );
   }
   if (error) {
     return (
-      <div className="error-message">
-        <h2>Error:</h2>
-        <pre>{error.message || "Error al cargar"}</pre>
+      <div
+        role="alert"
+        className="m-4 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+      >
+        {error.message || "No se pudieron cargar las solicitudes."}
       </div>
     );
   }
